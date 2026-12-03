@@ -10,6 +10,7 @@ its own process (gevent monkey patching first). Exit status is non-zero if any c
 
 Arguments: <dnp3 port> <sep2 port> <sep2 admin port> <notify port> [work dir]."""
 from gevent import monkey; monkey.patch_all()
+from volttrontesting.harness import Checklist
 import asyncio, csv, json, logging, os, socket, subprocess, sys, tempfile, time
 from pathlib import Path
 
@@ -18,7 +19,6 @@ import gevent
 logging.basicConfig(filename=os.environ.get('E2E_LOG', '/tmp/telemetry_2030_5_e2e.log'), level=logging.INFO,
                     format='%(asctime)s %(name)s %(levelname)s %(message)s')
 
-import volttron.driver.interfaces.ieee2030_5 as sep2_package
 from volttron.driver.base.config import RemoteConfig
 from volttron.driver.interfaces.dnp3.dnp3 import Dnp3
 from volttron.driver.interfaces.dnp3.config import Dnp3PointConfig
@@ -31,9 +31,7 @@ from protocol_proxy.protocol.ieee2030_5.transport import Sep2Http
 from interoperability.discovery import ieee2030_5 as mirror_gen
 from icm.transforms.parser import TransformParser
 
-E2E_DIR = Path(os.environ.get('IEEE2030_5_DRIVER_REPO', Path(sep2_package.__file__).resolve().parents[5])) / 'tests' / 'e2e_sep2server'
-sys.path.insert(0, str(E2E_DIR))
-from sep2server import Sep2Server, ensure_image, generate_certs, write_fixture      # noqa: E402
+from volttron.driver.interfaces.ieee2030_5.testing import Sep2Server, ensure_image, generate_certs, write_fixture
 
 HERE = Path(__file__).resolve().parent
 TESTS = HERE.parent
@@ -45,9 +43,8 @@ DNP3_TOPIC, SEP2_TOPIC = 'devices/site1/feeder1/der', 'devices/site1/feeder1/der
 # Raw outstation values: system meter (multiplier 1) and the nameplate voltages AI_2/AI_3 (multiplier 0.1).
 METER = {'AI_536': 60, 'AI_537': 12500, 'AI_541': -300, 'AI_547': 2400, 'AI_549': 2410, 'AI_551': 2390, 'AI_554': 52, 'AI_2': 2110, 'AI_3': 2640}
 
-checks = []
-def check(name, cond, detail=''):
-    checks.append((name, bool(cond))); print(('PASS ' if cond else 'FAIL ') + name + (f'  {detail}' if detail else ''))
+CHECKS = Checklist()
+check = CHECKS.check
 
 def rows_of(path):
     with Path(path).open(newline='') as f:
@@ -234,6 +231,4 @@ finally:
     sim.terminate()
     if os.environ.get('SEP2_E2E_KEEP') != '1':
         server.stop()
-failed = [n for n, ok in checks if not ok]
-print(f'\n{len(checks) - len(failed)}/{len(checks)} passed' + (f'; FAILED: {failed}' if failed else ''))
-sys.exit(1 if failed else 0)
+CHECKS.finish()

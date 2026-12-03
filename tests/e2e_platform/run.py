@@ -4,9 +4,9 @@ The platform (volttron-core, ZMQ bus, auth on) runs from this venv in a fresh VO
 the presentation service, the Resource Bridge and the Message Bus Adapter installed as agents and configured through the
 config store (``configs.py``). Around it, nothing of ours:
 
-* a SunSpec inverter and a Modbus master on uModbus (``external/sunspec_device.py``);
+* a SunSpec inverter and a Modbus master on uModbus (``protocol_proxy.protocol.modbus.testing``, the Modbus proxy's testing extra);
 * the IEEE 1815.2 test tool's reference outstation and reference control station, Rust on the Step Function dnp3 crate
-  (``external/dnp3_tool.py``);
+  (``protocol_proxy.protocol.dnp3.testing``);
 * the GridAPPS-D Go ``sep2server`` as the utility and the Go ``inverterclient`` as a DER client (``external/sep2.py``);
 * mosquitto as the OpenFMB broker and a paho/protobuf participant (``external/openfmb_party.py``).
 
@@ -40,10 +40,11 @@ sys.path.insert(0, str(HERE / 'external'))
 import configs                                                                     # noqa: E402
 from configs import DEVICES, MRID, OPENFMB_FAMILY, PROTO, device_topic, openfmb_alias, roles   # noqa: E402
 from volttron_platform import Platform                                                      # noqa: E402
-import dnp3_tool                                                                   # noqa: E402
+from volttrontesting.harness import dig, free_port, near, port_open, wait_for               # noqa: E402
+from protocol_proxy.protocol.dnp3 import testing as dnp3_tool                     # noqa: E402
 import sep2                                                                        # noqa: E402
 from openfmb_party import OpenFmbParty                                             # noqa: E402
-from sunspec_device import ModbusMaster, SunSpecDevice                             # noqa: E402
+from protocol_proxy.protocol.modbus.testing import ModbusMaster, SunSpecDevice     # noqa: E402
 from icm.resources.openfmb.bus import topic_of                                  # noqa: E402
 from icm.resources.codecs.openfmb import decode as decode_profile                # noqa: E402
 
@@ -58,36 +59,6 @@ WMAX = 9876                     # a SunSpec WMax the platform carries up as DERS
 RTG_MAX_V_RAW = 2640            # DNP3 AI_3 (0.1 V): 264 V, carried up as DERCapability.rtgMaxV
 PIN = 111115
 SUNSPEC_CSV = configs.SUNSPEC_CASE / 'fake_sunspec_pv.modbus.csv'
-
-
-def free_port():
-    with socket.socket() as s:
-        s.bind(('127.0.0.1', 0))
-        return s.getsockname()[1]
-
-
-def wait_for(predicate, timeout, interval=1.0):
-    deadline = time.time() + timeout
-    while time.time() < deadline:
-        try:
-            value = predicate()
-        except Exception:
-            value = None
-        if value:
-            return value
-        time.sleep(interval)
-    try:
-        return predicate()
-    except Exception:
-        return None
-
-
-def port_open(host, port):
-    try:
-        socket.create_connection((host, port), timeout=0.5).close()
-        return True
-    except OSError:
-        return False
 
 
 class Mosquitto:
@@ -105,19 +76,6 @@ class Mosquitto:
 
     def stop(self):
         subprocess.run(['docker', 'rm', '-f', self.name], capture_output=True)
-
-
-def dig(d, *path):
-    for p in path:
-        d = d.get(p) if isinstance(d, dict) else (d[p] if isinstance(d, list) and isinstance(p, int) and p < len(d) else None)
-    return d
-
-
-def near(a, b, tol=1e-6):
-    try:
-        return abs(float(a) - float(b)) <= tol
-    except (TypeError, ValueError):
-        return a == b
 
 
 class Matrix:
