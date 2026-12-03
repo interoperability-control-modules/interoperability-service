@@ -9,8 +9,8 @@ import pytest
 import interoperability.agent as agent_module
 from interoperability.transform_registry import TransformNotFoundError
 
-CASE = Path(__file__).parent / 'integration' / 'fake_sunspec' / 'transform_scaling' / 'presentation_config.json'
-SCAN = Path(__file__).parent / 'integration' / 'fake_sunspec' / 'transform_scaling' / 'discovery.json'
+CASE = Path(__file__).parent / 'integration' / 'fake_sunspec' / 'service_scaling' / 'presentation_config.json'
+SCAN = Path(__file__).parent / 'integration' / 'fake_sunspec' / 'service_scaling' / 'discovery.json'
 
 
 @pytest.fixture
@@ -33,7 +33,7 @@ def test_list_formats_marks_hubs_declarations_and_edges(service):
     formats = service.list_formats()
     assert formats['61850']['hub'] and formats['61850']['universe'] > 100 and 'sunspec' in formats['61850']['edges_out']
     assert formats['openfmb.solar.reading']['declared'] and formats['openfmb.solar.reading']['proto'] == 'solarmodule.SolarReadingProfile'
-    assert formats['fake_sunspec_pv']['declared'] and formats['fake_sunspec_pv']['scaling'] == 'transform' and not formats['fake_sunspec_pv']['hub']
+    assert formats['fake_sunspec_pv']['declared'] and formats['fake_sunspec_pv']['scaling'] == 'service' and not formats['fake_sunspec_pv']['hub']
 
 
 def test_list_transforms_tells_bundled_from_local(service):
@@ -119,3 +119,21 @@ def test_discover_rejects_unknown_protocol_and_missing_topic(service):
         service.discover('zigbee', {'topic': 'x'})
     with pytest.raises(ValueError):
         service.discover('sunspec', {'host': 'h'})
+
+
+def test_driver_health_and_status_are_relayed_to_the_driver(service):
+    """The web service's RPC proxy never reaches the driver, so the UI asks this agent, which asks the driver over VIP."""
+    calls = []
+
+    class Result:
+        def __init__(self, value): self.value = value
+        def get(self, timeout=None): return self.value
+
+    class RPCStub:
+        def call(self, identity, method, *args):
+            calls.append((identity, method, args))
+            return Result({'devices/x': {'status': 'GOOD'}} if method == 'health' else {'devices/x/p': {'active': True}})
+    service.vip.rpc = RPCStub()
+    assert service.driver_health() == {'devices/x': {'status': 'GOOD'}}
+    assert service.driver_status('devices/x', None) == {'devices/x/p': {'active': True}}
+    assert calls == [('platform.driver', 'health', (None, None)), ('platform.driver', 'status', ('devices/x', None))]

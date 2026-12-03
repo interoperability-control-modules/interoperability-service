@@ -8,13 +8,13 @@ from typing import cast
 
 try:
     distribution('volttron-core')
-    from volttron.client.vip.agent import Agent, PubSub, RPC
+    from volttron.client.vip.agent import Core, Agent, PubSub, RPC
     from volttron.utils import vip_main
 except PackageNotFoundError:
     # noinspection PyUnresolvedReferences
     from volttron.platform.agent.utils import vip_main
     # noinspection PyUnresolvedReferences
-    from volttron.platform.vip.agent import Agent, PubSub, RPC
+    from volttron.platform.vip.agent import Core, Agent, PubSub, RPC
 
 from icm.transforms.parser import TransformParser, UnknownFunction
 from .transform_registry import TransformNotFoundError, TransformRegistry
@@ -31,6 +31,12 @@ def _field_map_rows(field_map) -> list[dict]:
 
 
 class PresentationService(Agent):
+    @Core.receiver('onstart')
+    def _start_heartbeat(self, sender, **kwargs):
+        # The platform's health service learns of an agent from its heartbeats; without them the status this agent
+        # sets never reaches the health listing (nor the configuration UI).
+        self.vip.heartbeat.start()
+
     def __init__(self, **kwargs):
         super(PresentationService, self).__init__(**kwargs)
 
@@ -266,6 +272,25 @@ class PresentationService(Agent):
         from .discovery.service import discover as run_discovery
         return run_discovery(protocol, options or {}, self.transform_registry)
 
+    @RPC.export
+    def dnp3_functions(self) -> dict:
+        """The IEEE 1815.2 function groups a served outstation is composed from, with the size of each conformance core:
+        what a chooser shows before ``discover('dnp3', {'role': 'server', 'compose': ...})``."""
+        from .discovery.dnp3_builder import catalog_json
+        return catalog_json()
+
+    @RPC.export
+    def driver_health(self, topic=None, regex: str | None = None, driver_identity: str = 'platform.driver') -> dict:
+        """The platform driver's health() report, per remote, relayed for clients that reach agents through the web
+        service, whose RPC proxy never forwards to the driver itself."""
+        return self.vip.rpc.call(driver_identity, 'health', topic, regex).get(timeout=15)
+
+    @RPC.export
+    def driver_status(self, topic=None, regex: str | None = None, driver_identity: str = 'platform.driver') -> dict:
+        """The platform driver's status() of the selected points (active, last value and time, stale, poll error),
+        relayed as :meth:`driver_health` is."""
+        return self.vip.rpc.call(driver_identity, 'status', topic, regex).get(timeout=15)
+
     @PubSub.subscribe('pubsub', 'mapper/update')
     def ingest_mappings(self, _, __, ___, ____, _____, message):
         if not isinstance(message, list) or not all(isinstance(m, dict) for m in message):
@@ -308,6 +333,10 @@ class PresentationService(Agent):
                 # Add the target data format & transform definition to the response. An empty chain means the
                 # resource is already in that format; a missing chain raises TransformNotFoundError to the caller.
                 resource_dict['target_format'] = as_format
+                # TODO: A write chain is a separately registered mapping in the reverse direction. The inverse
+                #  pipelines of icm.transforms (the reversed chain of each function's inverse, as the driver framework
+                #  uses for its Transform column) could derive it from the read chain instead. Deferred until a format
+                #  pair needs a write chain that no registered mapping gives (DRIVER_TRANSFORMS_PLAN.md, section 9).
                 source, target = ((resource_dict['data_format'], as_format) if direction == 'read'
                                   else (as_format, resource_dict['data_format']))
                 chain, retention, path = self.transform_registry.lookup_scored(source, target, fields)

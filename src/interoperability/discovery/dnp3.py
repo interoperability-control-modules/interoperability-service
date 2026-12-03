@@ -12,9 +12,10 @@ the service's IEEE 1815.2 point registry, and writes:
   :mod:`interoperability.discovery.device_formats`.
 
 Point names are ``<table>_<index>`` (``AI_297``). Scaling: the profile's multipliers are fixed, so either
-the transforms apply them (``transform``) or the driver will, once it applies registry transforms with
-their inverses (``driver``); in that mode the registry carries ``Transform`` entries (``scale(0.001)``) and
-the same value in the driver's ``Scaling`` column. The current dnp3 driver applies neither.
+the format's transforms apply them (``service``) or the driver does (``driver``, the default). In driver mode
+the registry's ``Scaling`` column carries the multiplier, which the DNP3 proxy applies in both directions and
+in both roles (multiplexed buffers included); an offset goes in the ``Transform`` column (``add(...)``), which
+the driver framework applies. The multiplier is never in both: the proxy and the framework would each apply it.
 
     PYTHONPATH=src python -m interoperability.discovery.dnp3 --profile mandatory_1547.json --out build/
 """
@@ -71,14 +72,14 @@ def discover_indexes(indexes_by_table: dict[str, list[int]], values: dict[str, A
     """Describe a point set given as ``{'AI': [2, 3, ...], 'BI': [...]}``, e.g. the result of an integrity poll,
     using the IEEE 1815.2 point registry for meaning. Unknown indexes are reported and skipped."""
     values = values or {}
-    points, notes = [], []
+    points, notes, unknown = [], [], {}
     for table, indexes in indexes_by_table.items():
         for index in sorted(set(indexes)):
             name = f'{table}_{index}'
             try:
                 definition = dnp3_point_definition(name)
-            except ValueError as e:
-                notes.append(str(e))
+            except ValueError:
+                unknown.setdefault(table, []).append(index)
                 continue
             multiplier, offset = dnp3_scaling(name)
             value = values.get(name, definition.default)
@@ -90,7 +91,23 @@ def discover_indexes(indexes_by_table: dict[str, list[int]], values: dict[str, A
                 name=name, table=table, index=index, uid=definition.uid, description=definition.name.split('.')[0].strip(),
                 units=definition.units or '', multiplier=multiplier, offset=offset, writable=table in ('AO', 'BO'),
                 value=value, mandatory=bool(definition.mandatory_1547 or definition.mandatory_1815)))
+    for table, missing in unknown.items():       # one note per table, as ranges: a scan can report hundreds of vendor points
+        notes.append(f'{table}: {len(missing)} index{"es" if len(missing) != 1 else ""} not in the IEEE 1815.2 point list, skipped: {index_ranges(missing)}')
     return DiscoveredDnp3Device(points, profile_name, notes)
+
+
+def index_ranges(indexes: list[int]) -> str:
+    """[1, 2, 3, 7, 10, 11] -> '1-3, 7, 10-11'."""
+    runs, start, prev = [], None, None
+    for i in sorted(set(indexes)) + [None]:
+        if start is None:
+            start = prev = i
+        elif i is not None and i == prev + 1:
+            prev = i
+        else:
+            runs.append(str(start) if start == prev else f'{start}-{prev}')
+            start = prev = i
+    return ', '.join(runs)
 
 
 def discover_profile(path: str | Path) -> DiscoveredDnp3Device:
@@ -126,8 +143,8 @@ def dnp3_registry_rows(device: DiscoveredDnp3Device, scaling: str, variations: d
     rows = []
     for p in device.points:
         transform = ''
-        if scaling == 'driver' and (p.multiplier != 1 or p.offset):
-            transform = ', '.join(([f'scale({p.multiplier!r})'] if p.multiplier != 1 else []) + ([f'add({p.offset!r})'] if p.offset else []))
+        if scaling == 'driver' and p.offset:
+            transform = f'add({p.offset!r})'        # the multiplier is the Scaling column's, applied by the proxy
         rows.append({'point_name': p.uid, 'volttron_point_name': p.name, 'object_group': DNP3_GROUPS[p.table],
                      'variation': variations[p.table], 'index': p.index,
                      'scaling': p.multiplier if scaling == 'driver' else 1, 'units': p.units,
@@ -136,16 +153,43 @@ def dnp3_registry_rows(device: DiscoveredDnp3Device, scaling: str, variations: d
     return rows
 
 
+def store_registry_rows(stores, scaling: str, variations: dict[str, int] | None = None) -> list[dict]:
+    """Registry rows for a served outstation's store rows (``dnp3_builder.StoreRow``): the written point's address, the
+    read-back's under ``readback_*``, ``mux_area`` and ``mux_slot``; served, writable, scaled like the written point."""
+    variations = {**DEFAULT_VARIATIONS, **(variations or {})}
+    rows = []
+    for store in stores:
+        table, index = store.written.split('_')
+        definition = dnp3_point_definition(store.written)
+        multiplier, offset = dnp3_scaling(store.written)
+        transform = ''
+        if scaling == 'driver' and offset:
+            transform = f'add({offset!r})'          # the multiplier is the Scaling column's, applied by the proxy
+        rows.append({'point_name': store.uid, 'volttron_point_name': store.name, 'object_group': DNP3_GROUPS[table],
+                     'variation': variations[table], 'index': int(index),
+                     'scaling': multiplier if scaling == 'driver' else 1, 'units': definition.units or '',
+                     'writable': 'TRUE', 'data_source': 'server', 'transform': transform,
+                     'notes': f'{store.description} (stored {store.area} {store.slot})' if store.slot != 'selector' else store.description,
+                     **store.columns()})
+    return rows
+
+
+def with_mux_columns(rows: list[dict]) -> list[dict]:
+    """Every row with the multiplexing columns present (empty on wire rows), so a CSV has one header."""
+    from .dnp3_builder import MUX_COLUMNS
+    return [{**row, **{c: row.get(c, '') for c in MUX_COLUMNS}} for row in rows]
+
+
 def fake_registry_rows(device: DiscoveredDnp3Device, scaling: str) -> list[dict]:
     rows = []
     for p in device.points:
-        value = p.value if scaling == 'transform' else device.scaled_value(p)
+        value = p.value if scaling == 'service' else device.scaled_value(p)
         kind = TABLE_TYPES[p.table]
         if kind == 'boolean':
             value = bool(value)
         elif kind == 'int' and isinstance(value, (int, float)):
             value = int(value)
-        elif kind == 'float' and scaling == 'transform' and isinstance(value, (int, float)) and float(value).is_integer():
+        elif kind == 'float' and scaling == 'service' and isinstance(value, (int, float)) and float(value).is_integer():
             value, kind = int(value), 'int'                 # raw DNP3 analogs are integers
         rows.append({'point_name': p.uid, 'volttron_point_name': p.name, 'units': p.units, 'units_details': p.description,
                      'writable': 'TRUE' if p.writable else 'FALSE', 'starting_value': value, 'type': kind,
@@ -217,7 +261,7 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--profile', type=Path, required=True, help='IEEE 1815.2 test-tool profile JSON')
     parser.add_argument('--out', type=Path, required=True)
-    parser.add_argument('--scaling', choices=SCALING_MODES, default='transform')
+    parser.add_argument('--scaling', choices=SCALING_MODES, default='driver', help='who applies the multipliers: the driver (Transform column) or the service (its format transform)')
     parser.add_argument('--format-name', default='dnp3_device')
     parser.add_argument('--device-topic', default='devices/site1/feeder1/der')
     parser.add_argument('--uai', default='site1/der')

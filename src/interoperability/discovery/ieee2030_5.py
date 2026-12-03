@@ -170,12 +170,17 @@ def write_csv(path: Path, rows: list[dict]) -> None:
         writer.writerows(rows)
 
 
-def device_config(registry_name: str, *, server_url: str = 'https://127.0.0.1:8443', cert_path: str = '/etc/volttron/sep2/device.pem',
-                  key_path: str = '/etc/volttron/sep2/device.key', ca_path: str | None = '/etc/volttron/sep2/ca.pem',
+def device_config(registry_name: str, *, server_url: str = 'https://127.0.0.1:8443', cert_path: str | None = None,
+                  key_path: str | None = None, ca_path: str | None = None,
                   pin: int | None = None, notify_host: str | None = None, notify_port: int = 8444, interval: float = 60,
                   **extra) -> dict:
-    remote: dict[str, Any] = {'driver_type': 'ieee2030_5', 'server_url': server_url, 'cert_path': cert_path,
-                              'key_path': key_path, 'ca_path': ca_path, 'subscribe': notify_host is not None}
+    """The mirror's device entry. The client certificate, its key and the CA are the device's identity towards the
+    server and have no sensible default: left out, the entry says so and the driver refuses it with a clear message
+    instead of failing TLS against a path that does not exist."""
+    remote: dict[str, Any] = {'driver_type': 'ieee2030_5', 'server_url': server_url, 'subscribe': notify_host is not None}
+    for key, value in (('cert_path', cert_path), ('key_path', key_path), ('ca_path', ca_path)):
+        if value:
+            remote[key] = value
     if pin is not None:
         remote['pin'] = pin
     if notify_host is not None:
@@ -204,9 +209,16 @@ def mirror_transforms(mirror_format: str, mirror: DiscoveredMirror, *, served: b
                             'driver', list(mirror.notes))
 
 
+def default_alias(uai: list[str]) -> str:
+    """The alias that presents the mirror in the ``2030.5`` convention: the device's own name with the convention
+    appended (``der`` -> ``der_2030_5``), a sibling of the canonical UAI."""
+    return f'{uai[-1]}_2030_5'
+
+
 def presentation_fragment(mirror_format: str, mirror: DiscoveredMirror, device_topic: str, uai: list[str],
-                          alias: str = 'sep2', *, served: bool = False) -> dict:
+                          alias: str | None = None, *, served: bool = False) -> dict:
     """``formats``, ``transforms`` and ``mappings`` entries for the mirror, to merge into the service configuration."""
+    alias = alias or default_alias(uai)
     rows = registry_rows(mirror)
     names = [row['volttron_point_name'] for row in rows]
     built = mirror_transforms(mirror_format, mirror, served=served)
@@ -216,7 +228,7 @@ def presentation_fragment(mirror_format: str, mirror: DiscoveredMirror, device_t
 
 
 def write_case(registry: TransformRegistry, device_format: str, out: Path, *, mirror_format: str, device_topic: str,
-               uai: list[str], alias: str = 'sep2', served: bool = False, **server) -> dict[str, Path]:
+               uai: list[str], alias: str | None = None, served: bool = False, **server) -> dict[str, Path]:
     """Write the mirror's registry, device config, presentation fragment and discovery record. A ``served`` mirror is a
     2030.5 server the platform itself serves (the ieee2030_5 driver's server role), whose downward points the platform writes."""
     out = Path(out)

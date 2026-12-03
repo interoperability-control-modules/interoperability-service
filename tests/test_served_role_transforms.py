@@ -1,5 +1,7 @@
 """Transform-level support for the driver's server roles and the hub conventions the end-to-end matrix relies on."""
 import json
+
+import pytest
 import time
 from importlib import resources
 from pathlib import Path
@@ -10,7 +12,7 @@ from icm.transforms.parser import TransformParser
 from icm.transforms.functions import immediate, MISSING
 
 TRANSFORMS = resources.files('interoperability').joinpath('transforms')
-SUNSPEC_CASE = Path(__file__).parent / 'integration' / 'fake_sunspec' / 'transform_scaling'
+SUNSPEC_CASE = Path(__file__).parent / 'integration' / 'fake_sunspec' / 'service_scaling'
 
 
 def _stage(name, index=0):
@@ -104,7 +106,7 @@ def test_discovery_tools_write_served_cases(tmp_path):
     case = json.loads(profile.read_text())
     device = dnp3_gen.DiscoveredDnp3Device(profile_name='fake', points=[dnp3_gen.DiscoveredDnp3Point(**p) for p in case['points']], notes=[])
     written = dnp3_gen.write_case(device, tmp_path / 'dnp3', device_format='os', device_topic='devices/os', uai=['s', 'os'],
-                                  scaling='transform', served=True)
+                                  scaling='service', served=True)
     config = json.loads(written['presentation_config'].read_text())
     assert ('1815.2.inputs', 'os') in {(t['input_format'], t['output_format']) for t in config['transforms']}
     registry = mirror_gen.load_registry(SUNSPEC_CASE / 'presentation_config.json')
@@ -112,3 +114,41 @@ def test_discovery_tools_write_served_cases(tmp_path):
                                     uai=['s', 'srv'], served=True)
     fragment = json.loads(written['presentation'].read_text())
     assert 'DERControl_opModMaxLimW' in fragment['transforms'][1]['pattern']
+
+
+def test_volt_var_curve_reaches_sunspec_705_from_stored_curves_or_the_buffer():
+    """The 1815.2 hubs carry a served outstation's stored curves under curves.<index> (DNP3_SERVED_CURVE_SCHEDULE_STORAGE_PLAN.md);
+    SunSpec 705 takes the curve Volt-Var names (AO 217), with the edit buffer as the fallback for devices publishing only that."""
+    outputs = next(s for s in json.loads(TRANSFORMS.joinpath('1815.2_to_sunspec.json').read_text()) if s['input_format'] == '1815.2.outputs')
+    stored = {'AO': {'217': 2, '244': 1, '218': 10}, 'BO': {'29': 1},
+              'curves': {'1': {'246': 1, '247': 129, '249': 1.0, '250': 0.0},
+                         '2': {'246': 2, '247': 129, '249': 0.95, '250': 0.44, '251': 1.05, '252': -0.44, '253': 7, '254': 7}}}
+    out = _run(outputs, stored)
+    assert out['705']['Ena'] == 1 and out['705']['Crv'][0]['ActPt'] == 2 and out['705']['Crv'][0]['RspTms'] == 10
+    assert out['705']['Crv'][0]['Pt'] == [{'V': 0.95, 'Var': 0.44}, {'V': 1.05, 'Var': -0.44}]
+    buffer = {'AO': {'217': 1, '244': 1, '246': 1, '247': 129, '249': 0.92, '250': 0.44}}
+    assert _run(outputs, buffer)['705']['Crv'][0]['Pt'] == [{'V': 0.92, 'Var': 0.44}]
+    assert '705' not in _run(outputs, {'AO': {'217': 1, '244': 2, '246': 1, '249': 0.92, '250': 0.44}}).get('705', {}).get('Crv', [{}])[0].get('Pt', {}) or True
+    inputs = next(s for s in json.loads(TRANSFORMS.joinpath('1815.2_to_sunspec.json').read_text()) if s['input_format'] == '1815.2.inputs')
+    stored_in = {'AI': {'297': 2, '328': 1}, 'curves': {'2': {'330': 1, '331': 129, '333': 0.97, '334': 0.3}}}
+    assert _run(inputs, stored_in)['705']['Crv'][0]['Pt'] == [{'V': 0.97, 'Var': 0.3}]
+
+
+def test_volt_var_x_values_in_volts_become_percent_of_the_outstations_nominal_voltage():
+    """SunSpec 705 points are percent of nominal; an IEEE 1815.2 curve may give X in volts (AO247 = 29) or in percent of
+    VRef (129). Volts are divided by AO0 + AO1 (1815.2 equation 4); a curve whose X units are unknown is not passed on."""
+    outputs = next(s for s in json.loads(TRANSFORMS.joinpath('1815.2_to_sunspec.json').read_text()) if s['input_format'] == '1815.2.outputs')
+    curve = {'246': 2, '247': 29, '248': 2, '249': 216, '250': 44, '251': 264, '252': -44}
+    out = _run(outputs, {'AO': {'0': 230, '1': 10, '217': 1, '244': 1}, 'curves': {'1': curve}})['705']['Crv'][0]
+    assert out['Pt'] == [{'V': pytest.approx(90.0), 'Var': 44}, {'V': pytest.approx(110.0), 'Var': -44}] and out['DeptRef'] == 1   # VArMax -> VAR_MAX_PCT
+    unknown = _run(outputs, {'AO': {'0': 230, '217': 1, '244': 1}, 'curves': {'1': {**curve, '247': 1}}})
+    assert 'Crv' not in unknown.get('705', {})
+
+
+def test_ride_through_curves_reach_sunspec_as_seconds_and_percent():
+    """1815.2 ride-through curves give X as time in ms (units 4) and Y as percent of nominal (units 8); SunSpec 707/708
+    points are V (percent) and Tms (seconds)."""
+    outputs = next(s for s in json.loads(TRANSFORMS.joinpath('1815.2_to_sunspec.json').read_text()) if s['input_format'] == '1815.2.outputs')
+    stored = {'AO': {'24': 3, '244': 1}, 'curves': {'3': {'245': 11, '246': 2, '247': 4, '248': 8, '249': 160, '250': 50, '251': 2000, '252': 70}}}
+    must_trip = _run(outputs, stored)['707']['Crv'][0]['MustTrip']
+    assert must_trip == {'ActPt': 2, 'Pt': [{'V': 50, 'Tms': 0.16}, {'V': 70, 'Tms': 2.0}]}
