@@ -16,7 +16,7 @@
         "Reactive Power (Max Absorbed)": "transform[AI, 13]()",
         "Active Power (Max Charge)": "transform[AI, 5]()",
         "Apparent Power (Max Charge)": "transform[AI, 15]()",
-        "Voltage AC (nominal)": "transform[AI, 29]()",
+        "Voltage AC (nominal)": null,
         "Voltage AC (max)": "transform[AI, 3]()",
         "Voltage AC (min)": "transform[AI, 2]()",
         "Supported Control Mode Functions": null,
@@ -55,7 +55,7 @@
         "Voltage Average Line-Line": "transform[AI, 553]()",
         "Voltage Average Line-Neutral": null,
         "Frequency": "transform[AI, 536]()",
-        "Operation State": "transform[AI, 49]()",
+        "Operation State": "transform[AI, 49](map(1, 0, 2, 1, 3, 0, 4, 0, 5, 1, 6, 1, 7, 1, 8, 1, 9, 0, 10, 0, 11, 0))",
         "Connection Status": "transform[BI, 23]()",
         "Alarm Status": "transform[BI, 1]()",
         "Operation SoC": "transform[AI, 48]()"
@@ -67,7 +67,7 @@
       },
       "Volt-VAR": {
         "Enable": "transform[BI, 81]()",
-        "Vref": "transform[AI, 29]()",
+        "Vref": "transform[AI, 29](add_reg('/AI.30'), percent_of(target('1547', 'Configuration.Voltage AC (nominal)|Nameplate.Voltage AC (nominal)', 'vnom')), scale(0.01))",
         "Autonomous Vref Adjustment enable": "transform[BI, 93]()",
         "Vref Adjustment Time Constant": "transform[AI, 300]()",
         "V/Q Curve Points": null,
@@ -101,8 +101,8 @@
       "Frequency-Watt": {
         "dbof": "transform[AI, 121]()",
         "dbuf": "transform[AI, 125]()",
-        "kof": "transform[AI, 123]()",
-        "kuf": "transform[AI, 127]()",
+        "kof": "transform[AI, 123](absolute(), reciprocal())",
+        "kuf": "transform[AI, 127](absolute(), reciprocal())",
         "Open Loop Response Time": "transform[AI, 131]()"
       },
       "Enter Service": {
@@ -189,7 +189,7 @@
       },
       "Volt-VAR": {
         "Enable": "transform[BO, 29]()",
-        "Vref": "transform[AO, 0]()",
+        "Vref": "transform[AO, 0](add_reg('/AO.1'), percent_of(target('1547', 'Configuration.Voltage AC (nominal)|Nameplate.Voltage AC (nominal)', 'vnom')), scale(0.01))",
         "Autonomous Vref Adjustment enable": "transform[BO, 41]()",
         "Vref Adjustment Time Constant": "transform[AO, 220]()",
         "V/Q Curve Points": null,
@@ -223,8 +223,8 @@
       "Frequency-Watt": {
         "dbof": "transform[AO, 62]()",
         "dbuf": "transform[AO, 66]()",
-        "kof": "transform[AO, 64]()",
-        "kuf": "transform[AO, 68]()",
+        "kof": "transform[AO, 64](absolute(), reciprocal())",
+        "kuf": "transform[AO, 68](absolute(), reciprocal())",
         "Open Loop Response Time": "transform[AO, 72]()"
       },
       "Enter Service": {

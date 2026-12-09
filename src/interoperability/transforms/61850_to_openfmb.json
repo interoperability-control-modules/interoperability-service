@@ -166,7 +166,7 @@
               "setMag": "transform[DGEN, SuscRtg]()"
             },
             "VNomRtg": {
-              "setMag": "transform[DECP, VRef]()"
+              "setMag": "transform[DECP, VRtg]()"
             },
             "FreqNomRtg": {
               "setMag": "transform[DGEN, HzNomRtg]()"
@@ -263,8 +263,8 @@
                   },
                   "hzWOperation": {
                     "overHzWPt": {
-                      "deadbandHzVal": "transform[#, DHFW, HzStr]()",
-                      "slopeVal": "transform[#, DHFW, WGra]()"
+                      "deadbandHzVal": "transform[#, DHFW, HzStr](minus(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))))",
+                      "slopeVal": "transform[#, DHFW, WGra](from_percent_of(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), reciprocal())"
                     },
                     "overHzWParameter": {
                       "modEna": "transform[#, DHFW, Mod]()",
@@ -274,8 +274,8 @@
                       }
                     },
                     "underHzWPt": {
-                      "deadbandHzVal": "transform[#, DLFW, HzStr]()",
-                      "slopeVal": "transform[#, DLFW, WGra]()"
+                      "deadbandHzVal": "transform[#, DLFW, HzStr](minus(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), negate())",
+                      "slopeVal": "transform[#, DLFW, WGra](from_percent_of(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), reciprocal())"
                     },
                     "underHzWParameter": {
                       "modEna": "transform[#, DLFW, Mod]()",
@@ -421,8 +421,8 @@
                   },
                   "hzWOperation": {
                     "overHzWPt": {
-                      "deadbandHzVal": "transform[#, DHFW, HzStr]()",
-                      "slopeVal": "transform[#, DHFW, WGra]()"
+                      "deadbandHzVal": "transform[#, DHFW, HzStr](minus(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))))",
+                      "slopeVal": "transform[#, DHFW, WGra](from_percent_of(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), reciprocal())"
                     },
                     "overHzWParameter": {
                       "modEna": "transform[#, DHFW, Mod]()",
@@ -432,8 +432,8 @@
                       }
                     },
                     "underHzWPt": {
-                      "deadbandHzVal": "transform[#, DLFW, HzStr]()",
-                      "slopeVal": "transform[#, DLFW, WGra]()"
+                      "deadbandHzVal": "transform[#, DLFW, HzStr](minus(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), negate())",
+                      "slopeVal": "transform[#, DLFW, WGra](from_percent_of(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), reciprocal())"
                     },
                     "underHzWParameter": {
                       "modEna": "transform[#, DLFW, Mod]()",
@@ -628,7 +628,7 @@
         "solarStatusZGEN": {
           "solarEventAndStatusZGEN": {
             "OperatingState": {
-              "value": "transform[DGEN, DEROpSt]()"
+              "value": "transform[DGEN, DEROpSt](map(1, 'OperatingStateKind_disconnected_and_standby', 2, 'OperatingStateKind_starting_and_synchronizing', 3, 'OperatingStateKind_disconnected_and_available', 4, 'OperatingStateKind_disconnected_and_authorized', 5, 'OperatingStateKind_starting_and_synchronizing', 6, 'OperatingStateKind_connected_and_generating', 7, 'OperatingStateKind_stopping', 8, 'OperatingStateKind_stopping', 9, 'OperatingStateKind_disconnected_and_blocked', 10, 'OperatingStateKind_disconnected_and_in_maintenance', 11, 'OperatingStateKind_failed'))"
             },
             "GridConnectionState": {
               "value": "transform[DGEN, GnOpSt]()"
@@ -690,7 +690,7 @@
               "setMag": "transform[DGEN, SuscRtg]()"
             },
             "VNomRtg": {
-              "setMag": "transform[DECP, VRef]()"
+              "setMag": "transform[DECP, VRtg]()"
             },
             "FreqNomRtg": {
               "setMag": "transform[DGEN, HzNomRtg]()"
@@ -772,8 +772,8 @@
                   },
                   "hzWOperation": {
                     "overHzWPt": {
-                      "deadbandHzVal": "transform[#, DHFW, HzStr]()",
-                      "slopeVal": "transform[#, DHFW, WGra]()"
+                      "deadbandHzVal": "transform[#, DHFW, HzStr](minus(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))))",
+                      "slopeVal": "transform[#, DHFW, WGra](from_percent_of(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), reciprocal())"
                     },
                     "overHzWParameter": {
                       "modEna": "transform[#, DHFW, Mod]()",
@@ -783,8 +783,8 @@
                       }
                     },
                     "underHzWPt": {
-                      "deadbandHzVal": "transform[#, DLFW, HzStr]()",
-                      "slopeVal": "transform[#, DLFW, WGra]()"
+                      "deadbandHzVal": "transform[#, DLFW, HzStr](minus(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), negate())",
+                      "slopeVal": "transform[#, DLFW, WGra](from_percent_of(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), reciprocal())"
                     },
                     "underHzWParameter": {
                       "modEna": "transform[#, DLFW, Mod]()",
@@ -930,8 +930,8 @@
                   },
                   "hzWOperation": {
                     "overHzWPt": {
-                      "deadbandHzVal": "transform[#, DHFW, HzStr]()",
-                      "slopeVal": "transform[#, DHFW, WGra]()"
+                      "deadbandHzVal": "transform[#, DHFW, HzStr](minus(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))))",
+                      "slopeVal": "transform[#, DHFW, WGra](from_percent_of(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), reciprocal())"
                     },
                     "overHzWParameter": {
                       "modEna": "transform[#, DHFW, Mod]()",
@@ -941,8 +941,8 @@
                       }
                     },
                     "underHzWPt": {
-                      "deadbandHzVal": "transform[#, DLFW, HzStr]()",
-                      "slopeVal": "transform[#, DLFW, WGra]()"
+                      "deadbandHzVal": "transform[#, DLFW, HzStr](minus(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), negate())",
+                      "slopeVal": "transform[#, DLFW, WGra](from_percent_of(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), reciprocal())"
                     },
                     "underHzWParameter": {
                       "modEna": "transform[#, DLFW, Mod]()",

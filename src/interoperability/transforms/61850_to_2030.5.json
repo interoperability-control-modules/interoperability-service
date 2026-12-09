@@ -16,7 +16,7 @@
         "rtgMaxVarNeg": "transform[DGEN, IvarMaxRtg]()",
         "rtgMaxChargeRateW": "transform[DSTO, ChaWMaxRtg]()",
         "rtgMaxChargeRateVA": "transform[DSTO, ChaVAMaxRtg]()",
-        "rtgVNom": "transform[DECP, VRef]()",
+        "rtgVNom": "transform[DECP, VRtg]()",
         "rtgMaxV": "transform[DGEN, VMaxRtg]()",
         "rtgMinV": "transform[DGEN, VMinRtg]()",
         "rtgMaxA": "transform[DGEN, AMaxRtg]()",
@@ -40,7 +40,7 @@
         "setVNom": null,
         "setMaxV": "transform[DGEN, VMax]()",
         "setMinV": "transform[DGEN, VMin]()",
-        "setVRef": null,
+        "setVRef": "transform[DECP, VRef]()",
         "setVRefOfs": "transform[DVVR, VRefOfs]()",
         "setESHighVolt": "transform[DCTE, VHiLim]()",
         "setESLowVolt": "transform[DCTE, VLoLim]()",
@@ -64,10 +64,11 @@
         "Hz": "transform[MMXU, Hz]()"
       },
       "DERStatus": {
-        "operationalModeStatus": "transform[DGEN, DEROpSt]()",
+        "operationalModeStatus": "transform[DGEN, DEROpSt](map(1, 1, 2, 2, 3, 1, 4, 1, 5, 2, 6, 2, 7, 2, 8, 2, 9, 1, 10, 1, 11, 1))",
         "connectStatus": "transform[CSWI, Pos](equals(2), select(1, 0))",
         "alarmStatus": "transform[CALH, GrAlm]()",
-        "stateOfChargeStatus": "transform[DSTO, UseSocPct]()"
+        "stateOfChargeStatus": "transform[DSTO, UseSocPct]()",
+        "inverterStatus": "transform[DGEN, DEROpSt](map(1, 3, 2, 3, 3, 8, 4, 8, 5, 3, 6, 4, 7, 6, 8, 6, 9, 1, 10, 1, 11, 7))"
       },
       "DERControl": {
         "opModFixedPFInjectW": {
@@ -90,10 +91,10 @@
         "opModHFRTMustTrip": null,
         "opModLFRTMustTrip": null,
         "opModFreqDroop": {
-          "dBOF": "transform[DHFW, HzStr]()",
-          "dBUF": "transform[DLFW, HzStr]()",
-          "kOF": "transform[DHFW, WGra]()",
-          "kUF": "transform[DLFW, WGra]()",
+          "dBOF": "transform[DHFW, HzStr](minus(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))))",
+          "dBUF": "transform[DLFW, HzStr](minus(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), negate())",
+          "kOF": "transform[DHFW, WGra](from_percent_of(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), reciprocal())",
+          "kUF": "transform[DLFW, WGra](from_percent_of(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), reciprocal())",
           "openLoopTms": "transform[DHFW, OplTmsMax]()"
         },
         "opModEnergize": "transform[DCTE, RtnSvcAuth]()",
@@ -186,10 +187,10 @@
           },
           "opModFixedVar": "transform[#, DVAR, VArTgtSpt]()",
           "opModFreqDroop": {
-            "dBOF": "transform[#, DHFW, HzStr]()",
-            "dBUF": "transform[#, DLFW, HzStr]()",
-            "kOF": "transform[#, DHFW, WGra]()",
-            "kUF": "transform[#, DLFW, WGra]()",
+            "dBOF": "transform[#, DHFW, HzStr](minus(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))))",
+            "dBUF": "transform[#, DLFW, HzStr](minus(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), negate())",
+            "kOF": "transform[#, DHFW, WGra](from_percent_of(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), reciprocal())",
+            "kUF": "transform[#, DLFW, WGra](from_percent_of(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), reciprocal())",
             "openLoopTms": "transform[#, DHFW, OplTmsMax]()"
           },
           "opModEnergize": "transform[#, DCTE, RtnSvcAuth]()",

@@ -22,7 +22,7 @@
         "x-RegCap": "transform[702, IntIslandCat]()",
         "VMax": null,
         "VMin": null,
-        "DEROpSt": "transform[701, St]()"
+        "DEROpSt": "transform[701, InvSt](map(1, 3, 2, 2, 3, 6, 4, 6, 5, 8, 6, 11, 7, 3))"
       },
       "DSTO": {
         "ChaWMaxRtg": "transform[702, WChaRteMaxRtg]()",
@@ -33,7 +33,8 @@
         "UseSocPct": "transform[713, SoC]()"
       },
       "DECP": {
-        "VRef": "transform[702, VNomRtg]()"
+        "VRef": "transform[705, Crv, 0, VRef](from_percent_of(first_nonzero_of('/702.VNom', '/702.VNomRtg')))",
+        "VRtg": "transform[702, VNomRtg]()"
       },
       "MMXU": {
         "TotW": "transform[701, W]()",
@@ -73,7 +74,7 @@
         "Mod": "transform[705, Ena](cast_value(bool))",
         "VRefAdjEna": "transform[705, Crv, 0, VRefAutoEna]()",
         "VRefTmms": "transform[705, Crv, 0, VRefAutoTms]()",
-        "VRefSpt": "transform[705, Crv, 0, VRef]()",
+        "VRefSpt": "transform[705, Crv, 0, VRef](from_percent_of(first_nonzero_of('/702.VNom', '/702.VNomRtg')))",
         "VVArCrv": {
           "numPts": "transform[705, Crv, 0, ActPt]()",
           "crvPts[#]": {
@@ -172,13 +173,13 @@
         }
       },
       "DHFW": {
-        "HzStr": "transform[711, Ctl, 0, DbOf]()",
-        "WGra": "transform[711, Ctl, 0, KOf]()",
+        "HzStr": "transform[711, Ctl, 0, DbOf](plus(param('nominal_frequency')))",
+        "WGra": "transform[711, Ctl, 0, KOf](absolute(), reciprocal(), percent_of(param('nominal_frequency')))",
         "OplTmsMax": "transform[711, Ctl, 0, RspTms]()"
       },
       "DLFW": {
-        "HzStr": "transform[711, Ctl, 0, DbUf]()",
-        "WGra": "transform[711, Ctl, 0, Kuf]()",
+        "HzStr": "transform[711, Ctl, 0, DbUf](negate(), plus(param('nominal_frequency')))",
+        "WGra": "transform[711, Ctl, 0, KUf](absolute(), reciprocal(), percent_of(param('nominal_frequency')))",
         "OplTmsMax": "transform[711, Ctl, 0, RspTms]()"
       },
       "DCTE": {

@@ -3,9 +3,6 @@
   "remote_config": {
     "driver_type": "ieee2030_5",
     "server_url": "https://127.0.0.1:8443",
-    "cert_path": "/etc/volttron/sep2/device.pem",
-    "key_path": "/etc/volttron/sep2/device.key",
-    "ca_path": "/etc/volttron/sep2/ca.pem",
     "subscribe": true,
     "pin": 111115,
     "notify_host": "127.0.0.1",

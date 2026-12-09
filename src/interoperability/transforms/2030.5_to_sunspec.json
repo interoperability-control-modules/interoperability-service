@@ -21,9 +21,10 @@
         "LLV": "transform[MirrorMeterReading, V](mean(PhaseAB, PhaseBC, PhaseCA))",
         "LNV": "transform[MirrorMeterReading, V](mean(PhaseA, PhaseB, PhaseC))",
         "Hz": "transform[MirrorMeterReading, Hz]()",
-        "St": "transform[DERStatus, operationalModeStatus]()",
+        "St": "transform[DERStatus, operationalModeStatus](map(1, 0, 2, 1, 3, 1))",
         "ConnSt": "transform[DERStatus, connectStatus](bit(0), select(1, 0))",
-        "Alrm": "transform[DERStatus, alarmStatus]()"
+        "Alrm": "transform[DERStatus, alarmStatus]()",
+        "InvSt": "transform[DERStatus, inverterStatus](map(1, 0, 2, 1, 3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 8, 7))"
       },
       "702": {
         "WMaxRtg": "transform[DERCapability, rtgMaxW]()",

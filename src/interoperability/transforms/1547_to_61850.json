@@ -23,7 +23,7 @@
         "x-RegCap": "transform[Configuration, 'Normal (operating category)']()",
         "VMax": "transform[Configuration, 'Voltage AC (max)']()",
         "VMin": "transform[Configuration, 'Voltage AC (min)']()",
-        "DEROpSt": "transform[Monitoring, 'Operation State']()"
+        "DEROpSt": "transform[Monitoring, 'Operation State'](map(1, 6))"
       },
       "DSTO": {
         "ChaWMaxRtg": "transform[Nameplate, 'Active Power (Max Charge)']()",
@@ -32,7 +32,8 @@
         "UseSocPct": "transform[Monitoring, 'Operation SoC']()"
       },
       "DECP": {
-        "VRef": "transform[Nameplate, 'Voltage AC (nominal)']()"
+        "VRef": "transform['Volt-VAR', Vref](scale(100), from_percent_of(first_nonzero_of('/Configuration.Voltage AC (nominal)', '/Nameplate.Voltage AC (nominal)')))",
+        "VRtg": "transform[Nameplate, 'Voltage AC (nominal)']()"
       },
       "DVVR": {
         "VRefOfs": null,
@@ -120,14 +121,14 @@
       },
       "DHFW": {
         "Mod": null,
-        "HzStr": "transform['Frequency-Watt', dbof]()",
-        "WGra": "transform['Frequency-Watt', kof]()",
+        "HzStr": "transform['Frequency-Watt', dbof](plus(param('nominal_frequency')))",
+        "WGra": "transform['Frequency-Watt', kof](absolute(), reciprocal(), percent_of(param('nominal_frequency')))",
         "OplTmsMax": "transform['Frequency-Watt', 'Open Loop Response Time']()"
       },
       "DLFW": {
         "Mod": null,
-        "HzStr": "transform['Frequency-Watt', dbuf]()",
-        "WGra": "transform['Frequency-Watt', kuf]()",
+        "HzStr": "transform['Frequency-Watt', dbuf](negate(), plus(param('nominal_frequency')))",
+        "WGra": "transform['Frequency-Watt', kuf](absolute(), reciprocal(), percent_of(param('nominal_frequency')))",
         "OplTmsMax": "transform['Frequency-Watt', 'Open Loop Response Time']()"
       },
       "DCTE": {

@@ -179,16 +179,21 @@ def test_bundled_schedules_carry_every_entry_between_2030_5_and_61850(parser):
     sep2 = {'DERControl': {'opModFixedPFInjectW': {'displacement': 0.95, 'excitation': 1}},
             'DERControlList': [
                 {'interval': {'start': 1700000000, 'duration': 3600},
-                 'DERControl': {'opModMaxLimW': 80, 'opModFreqDroop': {'dBOF': 0.036, 'kOF': 5}},
+                 'DERControl': {'opModMaxLimW': 80, 'opModFreqDroop': {'dBOF': 0.036, 'kOF': 0.05}},
                  'DERCurve': {'opModVoltVar': {'openLoopTms': 5, 'CurveData': [{'xvalue': 95, 'yvalue': 44}, {'xvalue': 105, 'yvalue': -44}]}}},
                 {'interval': {'start': 1700003600, 'duration': 3600},
                  'DERControl': {'opModMaxLimW': 100}}]}
-    i61850 = _bundled_pipeline(parser, '2030.5', '61850').execute(sep2)
+    # The hub's HzStr is a frequency (IEC 61850-7-420); 2030.5 carries the deadband, so the conversion needs the
+    # resource's nominal frequency, a parameter here.
+    nominal = TransformParser(context={'nominal_frequency': 60})
+    i61850 = _bundled_pipeline(nominal, '2030.5', '61850').execute(sep2)
     entries = i61850['FSCH']['x-SchdEntr']
     assert len(entries) == 2
     assert entries[0]['StrTm'] == 1700000000 and entries[0]['SchdIntv'] == 3600
     assert entries[0]['DWMX'] == {'WMaxSpt': 80, 'Mod': True}                  # an active control implies its mode enable
-    assert entries[0]['DHFW'] == {'HzStr': 0.036, 'WGra': 5}
+    # kOF is a per-unit droop (0.05, 5 %); the hub's WGra is percent of WMax per Hz (7-420): 1 / 0.05 * 100 / 60
+    assert entries[0]['DHFW'] == {'HzStr': pytest.approx(60.036), 'WGra': pytest.approx(100 / 3)}
+    assert 'DHFW' not in _bundled_pipeline(parser, '2030.5', '61850').execute(sep2)['FSCH']['x-SchdEntr'][0]   # no nominal: neither HzStr nor WGra
     assert entries[0]['DVVR'] == {'VVArCrv': {'numPts': 2, 'crvPts': [{'xVal': 95, 'yVal': 44}, {'xVal': 105, 'yVal': -44}]},
                                   'OplTmsMax': 5}
     assert entries[1] == {'StrTm': 1700003600, 'SchdIntv': 3600, 'DWMX': {'WMaxSpt': 100, 'Mod': True}}
@@ -196,10 +201,10 @@ def test_bundled_schedules_carry_every_entry_between_2030_5_and_61850(parser):
     # 2030.5's excitation is true for under-excited; the hub's PFGnExtQud is true for over-excited (equals(0)).
     assert i61850['DFPF'] == {'Mod': True, 'PFGnTgtSpt': 0.95, 'PFGnExtQud': False}
     assert 'DWMX' not in i61850 and 'DVVR' not in i61850
-    back = _bundled_pipeline(parser, '61850', '2030.5').execute(i61850)
+    back = _bundled_pipeline(nominal, '61850', '2030.5').execute(i61850)
     assert back['DERControlList'] == [
         {'interval': {'start': 1700000000, 'duration': 3600},
-         'DERControl': {'opModMaxLimW': 80, 'opModFreqDroop': {'dBOF': 0.036, 'kOF': 5}},
+         'DERControl': {'opModMaxLimW': 80, 'opModFreqDroop': {'dBOF': pytest.approx(0.036), 'kOF': pytest.approx(0.05)}},
          'DERCurve': {'opModVoltVar': {'CurveData': [{'xvalue': 95, 'yvalue': 44}, {'xvalue': 105, 'yvalue': -44}], 'openLoopTms': 5}}},
         {'interval': {'start': 1700003600, 'duration': 3600}, 'DERControl': {'opModMaxLimW': 100}}]
     assert 'DERControlList' not in _bundled_pipeline(parser, '61850', '2030.5').execute({'DFPF': {'PFGnExtQud': 1}})
@@ -211,7 +216,7 @@ def test_bundled_openfmb_profiles_round_trip_through_61850_and_stay_valid(parser
     from icm.models.openfmb import PROFILES
     from icm.models.openfmb.generate_samples import example_profiles
     examples = example_profiles()
-    to_61850 = _bundled_pipeline(parser, 'openfmb.ess', '61850')
+    to_61850 = _bundled_pipeline(TransformParser(context={'nominal_frequency': 60}), 'openfmb.ess', '61850')
     reading = to_61850.execute(examples['ESSReadingProfile'])
     assert reading['MMXU']['TotW'] == -25000.0 and reading['MMXU']['PhV']['phsB']['mag'] == 239.8
     status = to_61850.execute(examples['ESSStatusProfile'])
@@ -223,7 +228,8 @@ def test_bundled_openfmb_profiles_round_trip_through_61850_and_stay_valid(parser
     entries = control['FSCH']['x-SchdEntr']
     assert [e['StrTm'] for e in entries] == [1700000000, 1700003600]
     assert entries[0]['DVVR']['VVArCrv']['numPts'] == 4 and entries[0]['DVVR']['VVArCrv']['crvPts'][0] == {'xVal': 0.92, 'yVal': 0.44}
-    assert entries[0]['DHFW'] == {'HzStr': 0.036, 'WGra': 0.05, 'Mod': True}
+    # HzStr a frequency, WGra percent of WMax per Hz on the hub; OpenFMB's slopeVal 0.05 taken as a per-unit droop
+    assert entries[0]['DHFW'] == {'HzStr': pytest.approx(60.036), 'WGra': pytest.approx(100 / 3), 'Mod': True}
     assert entries[1]['DFPF'] == {'Mod': True, 'PFGnTgtSpt': 0.95, 'PFGnExtQud': True}
     # The entry in effect now (the latest start time already reached) is also lifted to the hub's top level.
     assert all(control[ln] == value for ln, value in entries[1].items() if ln != 'StrTm')
@@ -345,4 +351,7 @@ def test_bundled_curves_round_trip_sunspec_2030_5_and_61850(parser):
     assert from_sunspec['DVVR']['VVArCrv'] == i61850['DVVR']['VVArCrv']
     assert from_sunspec['PTOF1'] == i61850['PTOF1']
     back = _bundled_pipeline(parser, '61850', 'sunspec').execute(from_sunspec)
-    assert {k: back[k]['Crv'] for k in expected_sunspec} == {k: v['Crv'] for k, v in expected_sunspec.items()}
+    # 61850 carries the Volt-Var reference in volts (DVVR.VRefSpt); turning it back into SunSpec's percent needs the
+    # inverter's nominal voltage, which only a bridge provides (target()), so VRef does not survive this round trip.
+    without_vref = {k: [{a: v for a, v in c.items() if a != 'VRef'} for c in crv['Crv']] for k, crv in expected_sunspec.items()}
+    assert {k: back[k]['Crv'] for k in expected_sunspec} == without_vref

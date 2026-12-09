@@ -66,6 +66,7 @@
         "DERSettings_setVNom",
         "DERStatus_alarmStatus",
         "DERStatus_connectStatus",
+        "DERStatus_inverterStatus",
         "DERStatus_operationalModeStatus",
         "DERStatus_stateOfChargeStatus",
         "DeviceInformation_mfID",
@@ -134,6 +135,7 @@
         "DERStatus": {
           "alarmStatus": "transform[DERStatus_alarmStatus]()",
           "connectStatus": "transform[DERStatus_connectStatus]()",
+          "inverterStatus": "transform[DERStatus_inverterStatus]()",
           "operationalModeStatus": "transform[DERStatus_operationalModeStatus]()",
           "stateOfChargeStatus": "transform[DERStatus_stateOfChargeStatus]()"
         },
@@ -248,6 +250,7 @@
         "DERSettings_setVNom": "transform[DERSettings, setVNom]()",
         "DERStatus_alarmStatus": "transform[DERStatus, alarmStatus]()",
         "DERStatus_connectStatus": "transform[DERStatus, connectStatus]()",
+        "DERStatus_inverterStatus": "transform[DERStatus, inverterStatus]()",
         "DERStatus_operationalModeStatus": "transform[DERStatus, operationalModeStatus]()",
         "DERStatus_stateOfChargeStatus": "transform[DERStatus, stateOfChargeStatus]()",
         "DeviceInformation_mfID": "transform[DeviceInformation, mfID]()",
