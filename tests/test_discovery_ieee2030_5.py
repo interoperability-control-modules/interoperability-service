@@ -10,8 +10,10 @@ import pytest
 from interoperability.discovery import ieee2030_5
 from icm.transforms.parser import TransformParser
 
+from case_helpers import case_dir
+
 CASE = Path(__file__).parent / 'integration' / 'fake_sunspec'
-MODE_DIR = CASE / 'service_scaling'
+MODE_DIR = case_dir(CASE, 'service')
 
 
 @pytest.fixture(scope='module')
@@ -56,7 +58,7 @@ def test_registry_rows_validate_against_the_driver_schema(mirror):
 def test_generated_mirror_case_is_current(registry, mirror):
     """``build_configs.py`` wrote the mirror files; they must match what the generator produces now."""
     for mode in ('service', 'driver'):
-        out = CASE / f'{mode}_scaling'
+        out = case_dir(CASE, mode)
         with (out / 'fake_sunspec_pv_sep2.ieee2030_5.csv').open() as f:
             rows = list(csv.DictReader(f))
         expected = [{k: str(v) for k, v in row.items()} for row in ieee2030_5.registry_rows(

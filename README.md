@@ -784,25 +784,71 @@ profiles through the protobuf codec, and instantiates every OpenFMB, SunSpec, IE
 IEEE 2030.5 model and builder. The loader, resolve and helper tests are skipped if VOLTTRON is
 not installed; the codec tests if `protobuf` is not.
 
-`tests/test_e2e_dnp3_to_openfmb.py` runs the whole telemetry path in a subprocess: a dnp3py outstation
+`tests/test_e2e_dnp3_to_openfmb.py` follows the whole telemetry path, one test per stage: a dnp3py outstation
 serving the fake DNP3 case's points, the modular DNP3 driver interface through the real DNP3 protocol
 proxy, the driver's `[values, meta]` message, this service's chain to `openfmb.ess.reading` and its
 protobuf encoding, the message bus adapter, and the MQTT proxy's publish (paho mocked). It needs the
 driver stack, the DNP3 proxy, dnp3py, the bus adapter and protobuf importable, and is skipped otherwise;
-an environment with the whole driver stack installed has all of them.
+an environment with the whole driver stack installed has all of them. `tests/test_e2e_telemetry_to_2030_5.py`
+does the same for SunSpec and DNP3 telemetry into the GridAPPS-D Go 2030.5 server (Docker).
 
-The real-platform matrix (`tests/e2e_platform/`, opt-in with `E2E_PLATFORM=1`) installs agents from checkouts
-named by environment variables rather than from any assumed directory layout: `VOLTTRON_MODULAR_DRIVERS` (the
-modular platform driver tree, with `platform-driver-agent/` and `interfaces/pymodbus/` beneath it;
-`PYMODBUS_DRIVER_REPO` overrides the latter), `DER_CONTROL_MODULES` (the directory holding the
-`interoperability_service`, `resource-bridge`, `message-bus-adapter` and `rtc_agent` checkouts) and
-`IEEE1815_2_TEST_TOOL` (a checkout of the IEEE 1815.2 test tool, for its reference outstation and profile).
-`tests/test_generated_configs_validate_with_modular_driver.py` uses `VOLTTRON_MODULAR_DRIVERS` too and skips
-without it.
+### The matrix: `interoperability.testing`
+
+`tests/test_e2e_matrix.py` runs telemetry and control between every ordered pair of SunSpec, DNP3, IEEE 2030.5
+and OpenFMB in process, one test per path. The matrix itself is part of the package, so that the agents that take
+part in it run the same paths: `interoperability.testing` (install the `e2e` extra) holds the names and the bundled
+service-scaling cases (package data), the stimulus, the protocol parties (the Modbus, DNP3 and 2030.5 interfaces in
+both roles through real proxies), stand-ins for the OpenFMB broker and the VOLTTRON bus, the service in-process, the
+writers (`DirectWriter`, and `AdapterWriter` through a Resource Bridge), the RTC agent and Message Bus Adapter
+parties, and `Matrix.run_path` / `run_round`, which return results. `interoperability.testing.plugin` is an opt-in
+pytest plugin (not an entry point, since it gevent-patches the session and pulls in the driver stack):
+
+```python
+# conftest.py
+pytest_plugins = ["interoperability.testing.plugin"]
+
+# test_e2e_matrix.py
+import pytest
+from interoperability.testing.paths import MatrixOptions, matrix_paths
+
+@pytest.fixture(scope="module")
+def matrix_options():
+    return MatrixOptions(writer="resource_bridge", openfmb="bus")      # rtc=True adds the RTC agent
+
+@pytest.mark.parametrize("path", matrix_paths(), ids=str)
+def test_path(matrix, path):
+    result = matrix.run_path(path)
+    assert result.ok, result.line()
+```
+
+The plugin patches the process as an agent's process is patched (ssl, socket, os, subprocess and time; threads
+stay real), so the matrix's waits do not block the proxy manager's gevent server, and it resets the protocol proxy
+managers after each module. `pytest -k telemetry-SunSpec-to-DNP3` selects a path. The RTC agent's paths need
+`CEE_APP_PATH` (the CtrlEvalEngine `app` directory) and, unless juliaup's default is right, `JULIA`.
+
+### The real-platform matrix
+
+`tests/test_e2e_platform.py` (opt-in with `E2E_PLATFORM=1`; see `tests/e2e_platform/README.md`) runs the matrix
+on a real platform against independent external parties, one test per path and mode. It installs the agents by
+distribution name, so `vctl install` takes the copies installed in the test environment: this service, the Resource
+Bridge (`volttron-resource-bridge`), the Message Bus Adapter (`volttron-message-bus-adapter`) and, for the `rtc`
+mode, the RTC agent (`volttron-realtime-control`) are not published and must be installed there (editable
+checkouts will do). The environment variables it reads:
+
+| Variable | What it names |
+|---|---|
+| `E2E_PLATFORM` | `1` runs the real-platform matrix |
+| `IEEE1815_2_TEST_TOOL` | a checkout of the IEEE 1815.2 test tool, for its reference outstation and profile |
+| `CEE_APP_PATH`, `JULIA` | the CtrlEvalEngine `app` directory and the Julia executable, for the `rtc` mode |
+
 Its external parties come from the packages of the protocols they test: the SunSpec device and Modbus master from
 the Modbus proxy (`protocol_proxy.protocol.modbus.testing`, the `testing` extra), the 1815.2 tool's reference
 outstation and control station from the DNP3 proxy (`protocol_proxy.protocol.dnp3.testing`), and the Go 2030.5
 server from the 2030.5 driver (`volttron.driver.interfaces.ieee2030_5.testing`).
+
+`tests/test_generated_configs_validate_with_modular_driver.py` looks for the modular platform driver tree named by
+`VOLTTRON_MODULAR_DRIVERS` (the modular driver tree, with `base-driver/` and `interfaces/` beneath it) and skips
+without it.
 
 ## Status and known limitations
 

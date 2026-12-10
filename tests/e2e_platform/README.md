@@ -1,9 +1,11 @@
 # Outside-in matrix on a real VOLTTRON platform
 
-`run.py` stands up a real VOLTTRON instance from this venv and surrounds it with independent
-implementations of every protocol, then drives the 24 telemetry and control paths between SunSpec,
-DNP3, IEEE 2030.5 and OpenFMB from the outside: a stimulus at one external party, an observation at
-another. The platform is a black box.
+`tests/test_e2e_platform.py` stands up a real VOLTTRON instance from this venv and surrounds it with
+independent implementations of every protocol, then drives the 24 telemetry and control paths between
+SunSpec, DNP3, IEEE 2030.5 and OpenFMB from the outside (and, in the `rtc` mode, the RTC agent's eight):
+a stimulus at one external party, an observation at another. The platform is a black box. Each path is
+a test; the stack is brought up once per mode by a chain of session fixtures (`matrix.py` holds the
+bring-up and the checks, `rounds.py` the schedule).
 
 | Role | Implementation | Where |
 |---|---|---|
@@ -15,15 +17,26 @@ another. The platform is a black box.
 | OpenFMB broker and participant | `eclipse-mosquitto:2`, paho-mqtt with the protobuf bindings | `external/openfmb_party.py` |
 
 ```shell
-python tests/e2e_platform/run.py --openfmb bus      # OpenFMB on the VOLTTRON bus: bus adapter relays, Resource Bridge translates
-E2E_PLATFORM=1 pytest tests/test_e2e_platform.py    # both, about 13 minutes each
-python tests/e2e_platform/run.py --per-message      # one IPC connection per message (interfaces default to persistent)
+E2E_PLATFORM=1 pytest tests/test_e2e_platform.py                       # both modes, about 13 minutes each
+E2E_PLATFORM=1 pytest tests/test_e2e_platform.py --e2e-mode default    # one mode
+E2E_PLATFORM=1 pytest tests/test_e2e_platform.py -k "default and telemetry-SunSpec-to-DNP3"
+E2E_PLATFORM=1 pytest tests/test_e2e_platform.py --e2e-per-message     # one IPC connection per message
 ```
 
-`--keep` leaves the platform and the containers running; `--only telemetry:SunSpec>DNP3,...` runs a
-subset; `--work DIR` (default `/tmp/e2e-platform`) holds the VOLTTRON_HOME, the configuration files,
-the certificates, the Go server's traffic capture, the external parties' logs and
-`resource_bridge_reports.log` (the Resource Bridge's result topics, recorded with `vctl subscribe`).
+Test ids are `<mode>-<kind>-<source>-to-<target>`; `-k` selects paths, and each round runs only the
+selected ones. `--e2e-keep` leaves the platform and the containers running and prints VOLTTRON_HOME;
+`--e2e-poll-interval`, `--e2e-persistent`, `--e2e-per-message` and `--e2e-sequential` change how the
+platform is driven. pytest's `--basetemp` places the work directories (`e2e-platform-<mode>N`), which hold
+the VOLTTRON_HOME, the configuration files, the certificates, the Go server's traffic capture, the external
+parties' logs, `e2e.log` and `resource_bridge_reports.log` (the Resource Bridge's result topics, recorded
+with `vctl subscribe`). Keep `--basetemp` short: the platform's VIP socket lives under VOLTTRON_HOME and a
+Unix socket path is limited to about 107 bytes. A failing path's test carries the platform log's tail and
+the end of `e2e.log` as report sections. Each test has an hour (pytest-timeout, which the `e2e` extra
+installs; without it a session watchdog ends the run). The Docker containers have fixed names, so two runs
+must not overlap. Run the file on its own: with `E2E_PLATFORM=1` the session is not gevent-patched
+(`tests/conftest.py`), because the SunSpec device and the OpenFMB participant serve from threads, which
+patched sockets cannot do; a session that has imported an agent module (the in-process tests do) is
+patched regardless, and the tests skip there.
 
 ## How the paths are scheduled
 
@@ -32,7 +45,7 @@ rating `rtgMaxV`, carried by SunSpec's nameplate and by DNP3, flapped 275 times 
 therefore run in rounds: a Latin square over the four devices pairs every target with a different source per round,
 the Resource Bridge is reconfigured with just that round's bridges (`activate_bridges`, waiting for the adapter to
 report each started), and the round's paths run side by side in threads. Three rounds cover the twelve paths of a
-kind. Paths sharing the OpenFMB party clear only their own topic. `--sequential` restores the earlier behaviour,
+kind. Paths sharing the OpenFMB party clear only their own topic. `--e2e-sequential` restores the earlier behaviour,
 every matrix bridge at once and one path at a time. The RTC's bridges stay configured throughout.
 
 ## What each check means
@@ -52,6 +65,11 @@ verified through the Resource Bridge's report of the outstation's DNP3 response,
   volume holding the compiled `reference-outstation` and `reference-control-station`.
 - This venv with the driver stack, the proxies, `volttron`/`vctl`, `paho-mqtt`, `protobuf`,
   and `volttron-lib-auth` matching `volttron-core` (rc36 needs rc11 or later).
+- The agents installed in this venv: they are installed on the platform by distribution name
+  (`volttron-platform-driver`, `interoperability-service`, `volttron-resource-bridge`,
+  `volttron-message-bus-adapter`, and `volttron-realtime-control` for the `rtc` mode), so `vctl install`
+  takes the environment's copy. The last four are not published.
+- For the `rtc` mode, PyJulia, Julia (`JULIA`) and the CtrlEvalEngine (`CEE_APP_PATH`).
 - Poetry on the path: the platform records the environment in a poetry project on first start;
   `volttron_platform.py` leaves out the packages whose git and path sources cannot be locked together.
 
