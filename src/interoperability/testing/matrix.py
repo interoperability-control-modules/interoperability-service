@@ -20,8 +20,8 @@ The paths share state (a served device holds what the last path wrote), so they 
 :func:`~interoperability.testing.paths.matrix_paths`; a subset may be run in that order.
 
 Every wait in here is cooperative (``volttrontesting.waiting.wait_for`` sleeps with gevent), and the process should be
-patched as an agent's is (:func:`interoperability.testing.plugin.patch_like_an_agent`) before the driver stack is
-imported, so that library code's sleeps do not block the proxy manager's gevent server either.
+patched as an agent's is (``volttron.patching.monkey_patch()``) before the driver stack is imported. time is not
+patched, as in an agent's process.
 """
 import logging
 import time

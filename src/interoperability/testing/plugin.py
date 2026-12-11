@@ -5,8 +5,9 @@
 It is not registered as a pytest11 entry point because it gevent-patches the test process and the ``matrix`` fixture
 pulls in the driver stack; install the ``e2e`` extra for what it needs. What it provides:
 
-* at configuration, the process is patched as an agent's process is (:func:`patch_like_an_agent`), so waits are
-  cooperative and do not block the proxy manager's gevent server (a conftest may set :data:`SKIP_PATCH`);
+* at configuration, the process is patched as an agent's process is (``volttron.patching.monkey_patch()``: socket,
+  ssl, os, subprocess; a conftest may set :data:`SKIP_PATCH`). Threads stay real and time is not patched: the
+  matrix's waits are cooperative (``volttrontesting.waiting``), so they do not block the proxy manager's gevent server;
 * after each test module, every protocol proxy manager the module started is stopped and forgotten
   (``GeventProtocolProxyManager.reset()``), so one module's proxies cannot answer the next one's;
 * ``matrix_options``, a module-scoped fixture to override with the module's
@@ -31,8 +32,6 @@ import pytest
 
 from .paths import MatrixOptions, matrix_paths      # noqa: F401  (re-exported for test modules)
 
-# What volttron.client patches in an agent's process, plus time so a test's waits let agents and gevent servers run.
-AGENT_PATCHES = ('ssl', 'socket', 'os', 'subprocess', 'time')
 
 # The modules the in-process matrix needs; the module is skipped when one is missing.
 MATRIX_MODULES = ('volttron.driver.interfaces.modbus.modbus', 'volttron.driver.interfaces.dnp3.dnp3',
@@ -44,16 +43,10 @@ BUS_MODULES = ('resource_bridge.agent', 'bus_adapter.agent')
 RTC_MODULES = ('rt_control.agent', 'julia')
 
 
-def patch_like_an_agent() -> None:
-    """Gevent-patch this process as an agent's process is patched (``ssl``, ``socket``, ``os``, ``subprocess``), plus
-    ``time``. Threads stay real threads. Does nothing without gevent."""
-    try:
-        from gevent import monkey
-    except ImportError:
-        return
-    for name in AGENT_PATCHES:
-        if not monkey.is_module_patched(name):
-            getattr(monkey, f'patch_{name}')()
+def monkey_patch() -> None:
+    """Gevent-patch this process as an agent's process is patched: VOLTTRON's own set (``volttron.patching``)."""
+    from volttron.patching import monkey_patch as volttron_monkey_patch
+    volttron_monkey_patch()
 
 
 # Set to True in a conftest's (tryfirst) pytest_configure to leave the session unpatched at configuration, for a session
@@ -64,7 +57,7 @@ SKIP_PATCH = pytest.StashKey[bool]()
 
 def pytest_configure(config):
     if not config.stash.get(SKIP_PATCH, False):
-        patch_like_an_agent()
+        monkey_patch()
 
 
 @pytest.fixture(scope='module', autouse=True)
@@ -98,7 +91,7 @@ def matrix_options() -> MatrixOptions:
 @pytest.fixture(scope='module')
 def matrix(matrix_options, tmp_path_factory):
     matrix_skips(matrix_options)
-    patch_like_an_agent()           # a no-op unless the session was left unpatched (SKIP_PATCH)
+    monkey_patch()                  # a no-op unless the session was left unpatched (SKIP_PATCH)
     from .matrix import Matrix
     m = Matrix(tmp_path_factory.mktemp(f'matrix-{matrix_options.id}'), matrix_options)
     try:
