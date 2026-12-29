@@ -8,7 +8,7 @@ another. The platform is a black box.
 | Role | Implementation | Where |
 |---|---|---|
 | Platform | volttron-core (ZMQ, auth on), platform driver, presentation service, Resource Bridge, Message Bus Adapter | `volttron_platform.py`, configured by `configs.py` through the config store |
-| SunSpec inverter and SunSpec master | uModbus (not the pymodbus the proxy uses) | `protocol_proxy.protocol.modbus.testing` (the Modbus proxy, `testing` extra) |
+| SunSpec inverter and SunSpec master | pymodbus for the framing; values encoded by the parties' own `struct` code, not the proxy's register code | `protocol_proxy.protocol.modbus.testing` (the Modbus proxy, `testing` extra) |
 | DNP3 outstation and DNP3 master | IEEE 1815.2 test tool reference binaries (Rust, Step Function `dnp3` crate), from its cargo-cache volume, in its backend image on the host network | `protocol_proxy.protocol.dnp3.testing` (the DNP3 proxy) |
 | 2030.5 utility server | GridAPPS-D Go `sep2server` (`sep2server:e2e`, traffic capture on) | `external/sep2.py` |
 | 2030.5 DER client | GridAPPS-D Go `inverterclient` (`inverterclient:e2e`, built from the client repo with a two-stage Dockerfile) | `external/sep2.py` |
@@ -50,7 +50,7 @@ verified through the Resource Bridge's report of the outstation's DNP3 response,
 - Docker with `sep2server:e2e`, `inverterclient:e2e`, `eclipse-mosquitto:2` and the test tool's
   `ieee-std-1815-2-test-tool-backend-dev` image plus its `ieee-std-1815-2-test-tool_cargo-cache`
   volume holding the compiled `reference-outstation` and `reference-control-station`.
-- This venv with the driver stack, the proxies, `volttron`/`vctl`, `umodbus`, `paho-mqtt`, `protobuf`,
+- This venv with the driver stack, the proxies, `volttron`/`vctl`, `paho-mqtt`, `protobuf`,
   and `volttron-lib-auth` matching `volttron-core` (rc36 needs rc11 or later).
 - Poetry on the path: the platform records the environment in a poetry project on first start;
   `volttron_platform.py` leaves out the packages whose git and path sources cannot be locked together.
