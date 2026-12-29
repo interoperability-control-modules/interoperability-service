@@ -4,32 +4,30 @@ Built on volttron-testing's ``PlatformCLI`` (start, vctl install/config store, s
 environment in a poetry project; the project leaves out the dnp3py packages, whose git and path sources poetry cannot
 reconcile, which is harmless: agents import from this venv regardless.
 
-The agents are installed from their checkouts, found by ``volttrontesting.configs.AgentSources``: the Platform Driver
-through ``VOLTTRON_MODULAR_DRIVERS``, an editable install, the modular tree, or else PyPI; this service, the Resource
-Bridge, the Message Bus Adapter and the RTC agent (none published) through ``DER_CONTROL_MODULES`` (the directory
-holding their checkouts) or an editable install."""
+The agents are installed by distribution name: ``vctl install <name>`` takes the copy installed in this environment,
+else the package index's. This service, the Resource Bridge, the Message Bus Adapter and the RTC agent must be
+installed in the environment (as editable checkouts, for instance), so the platform runs the code under test."""
 from pathlib import Path
 
-from volttrontesting.configs import AgentSources, AgentSpec
+from volttrontesting.configs import AgentSpec
 from volttrontesting.platform_cli import PlatformCLI, PlatformError    # noqa: F401  (PlatformError re-exported)
 
-# Unlockable git/path sources, the RTC agent's classic-VOLTTRON pin, and volttron-testing itself: PlatformCLI writes the
-# platform's poetry project from every distribution in this environment, and a test library's requirements (docker,
-# pytest-timeout, ...) have no place in the platform's lock (interoperability-service #9, volttron-testing #89).
-EXCLUDED = ('protocol-proxy-dnp3', 'dnp3py', 'volttron-lib-dnp3-driver', 'interop-cm-realtime-control', 'volttron-testing')
+from interoperability.testing.naming import RTC_IDENTITY
 
-SOURCES = AgentSources()
-for name, distribution, checkout in (('interoperability-service', 'interoperability-service', 'interoperability_service'),
-                                     ('resource-bridge', 'interop-cm-resource-bridge', 'resource-bridge'),
-                                     ('message-bus-adapter', 'interop-cm-message-bus-adapter', 'message-bus-adapter'),
-                                     ('rtc-agent', 'interop-cm-realtime-control', 'rtc_agent')):
-    SOURCES.register(name, distribution=distribution, tree=('DER_CONTROL_MODULES', checkout), published=False)
+# Unlockable git/path sources and volttron-testing itself: PlatformCLI writes the platform's poetry project from every
+# distribution in this environment, and a test library's requirements (docker, pytest-timeout, ...) have no place in the
+# platform's lock (interoperability-service #9, volttron-testing #89). The RTC agent stays in: it is installed by
+# distribution name, which poetry resolves from the project's path dependency (it no longer pins classic VOLTTRON).
+EXCLUDED = ('protocol-proxy-dnp3', 'dnp3py', 'volttron-lib-dnp3-driver', 'volttron-testing')
 
-AGENTS = [AgentSpec('platform-driver', 'platform.driver', 'driver'),
+# Exact distribution names, never short ones a package index could resolve to something else.
+AGENTS = [AgentSpec('volttron-platform-driver', 'platform.driver', 'driver'),
           AgentSpec('interoperability-service', 'platform.presentation', 'interop'),
-          AgentSpec('resource-bridge', 'platform.resource_bridge', 'resource_bridge'),
-          AgentSpec('message-bus-adapter', 'platform.bus_adapter', 'bus_adapter')]
-RTC_AGENT = AgentSpec('rtc-agent', 'der.rtc', 'rtc')     # the real-time control agent (--rtc)
+          AgentSpec('interop-cm-resource-bridge', 'platform.resource_bridge', 'resource_bridge'),
+          AgentSpec('interop-cm-message-bus-adapter', 'platform.bus_adapter', 'bus_adapter')]
+RTC_AGENT = AgentSpec('interop-cm-realtime-control', RTC_IDENTITY, 'rtc')     # the real-time control agent (rtc mode)
+UNPUBLISHED = ('interoperability-service', 'interop-cm-resource-bridge', 'interop-cm-message-bus-adapter',
+               'interop-cm-realtime-control')
 
 
 class Platform(PlatformCLI):
@@ -40,7 +38,7 @@ class Platform(PlatformCLI):
         return super().start(timeout)
 
     def install_all(self, log=print, include_rtc=False):
-        self.install(AGENTS + ([RTC_AGENT] if include_rtc else []), SOURCES, log)
+        self.install(AGENTS + ([RTC_AGENT] if include_rtc else []), log)
 
     def store_all(self, entries, log=print):
         for entry in entries:

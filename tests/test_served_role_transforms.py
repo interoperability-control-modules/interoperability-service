@@ -8,11 +8,12 @@ from pathlib import Path
 
 from interoperability.discovery import ieee2030_5 as mirror_gen
 from interoperability.discovery.device_formats import dnp3_device_transforms
+from interoperability.testing.naming import CASES
 from icm.transforms.parser import TransformParser
 from icm.transforms.functions import immediate, MISSING
 
 TRANSFORMS = resources.files('interoperability').joinpath('transforms')
-SUNSPEC_CASE = Path(__file__).parent / 'integration' / 'fake_sunspec' / 'service_scaling'
+SUNSPEC_CASE = CASES / 'fake_sunspec' / 'service_scaling'
 
 
 def _stage(name, index=0):

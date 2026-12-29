@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from case_helpers import fake_driver_all_message
+from case_helpers import case_dir, fake_driver_all_message
 from icm.transforms.parser import TransformParser
 from interoperability.transform_registry import TransformRegistry
 
@@ -29,7 +29,7 @@ PROFILES = [('fake_sunspec', 'fake_sunspec_pv', 'fake_sunspec_pv.fake.csv', 'ope
 
 
 def registry_for(case: Path) -> TransformRegistry:
-    config = json.loads((case / 'service_scaling' / 'presentation_config.json').read_text())
+    config = json.loads((case_dir(case, 'service') / 'presentation_config.json').read_text())
     registry = TransformRegistry()
     for name, spec in config['formats'].items():
         registry.declare_format(name, **spec)

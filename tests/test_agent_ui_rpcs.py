@@ -8,9 +8,10 @@ import pytest
 
 import interoperability.agent as agent_module
 from interoperability.transform_registry import TransformNotFoundError
+from interoperability.testing.naming import SUNSPEC_CASE
 
-CASE = Path(__file__).parent / 'integration' / 'fake_sunspec' / 'service_scaling' / 'presentation_config.json'
-SCAN = Path(__file__).parent / 'integration' / 'fake_sunspec' / 'service_scaling' / 'discovery.json'
+CASE = SUNSPEC_CASE / 'presentation_config.json'
+SCAN = SUNSPEC_CASE / 'discovery.json'
 
 
 @pytest.fixture

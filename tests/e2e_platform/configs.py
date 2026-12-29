@@ -6,19 +6,17 @@ mappings (a canonical resource per device and an OpenFMB reading and control ali
 bridges (device to device, plus device to OpenFMB topic in ``bus`` mode) and the Message Bus Adapter."""
 import csv
 import json
-import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from interoperability.discovery import ieee2030_5 as mirror_gen
 from interoperability.discovery.device_formats import dnp3_device_transforms, resource_mappings
+from interoperability.testing.naming import (CLIENT_FORMAT, DEVICES, DNP3_CASE, MRID, OPENFMB_FAMILY, RTC_FORMAT, RTC_IDENTITY,
+                                             RTC_UAI, SERVED_FORMAT, SUNSPEC_CASE, bridge_name, cee_app_path, device_topic,
+                                             julia_path, openfmb_alias, roles, rows_of, uai)
+from interoperability.testing.stimulus import (RTC_CAPACITY_KW, RTC_CONTROL_TOPIC, RTC_MODES_TOPIC, RTC_SOC, RTC_STATUS_TOPIC, RTC_W,
+                                               rtc_modes)
 from icm.resources.openfmb.bus import topic_of
-
-TESTS = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(TESTS))                       # the tests directory: e2e_naming, shared by both harnesses
-from e2e_naming import (CEE_APP_PATH, CLIENT_FORMAT, DEVICES, DNP3_CASE, JULIA_PATH, MRID, OPENFMB_FAMILY, PROFILE, PROTO,  # noqa: E402
-                        RTC_FORMAT, RTC_UAI, SERVED_FORMAT, SUNSPEC_CASE, bridge_name, device_topic, openfmb_alias, roles,
-                        rows_of, uai)
 
 ROLES = ('client', 'served')
 DNP3_TELEMETRY_POINTS = ['AI_536', 'AI_537', 'AI_3', 'AI_2']
@@ -38,12 +36,10 @@ CONTROL_POINTS = {'SunSpec': ['704_WMaxLimPct', '704_WMaxLimPctEna', '704_WMaxLi
                   '2030.5': ['DERControl_opModMaxLimW']}
 SEP2_TELEMETRY_GROUPS = ('DeviceInformation_', 'DERCapability_', 'DERSettings_', 'DERStatus_', 'MirrorMeterReading_')
 RESOURCE_BRIDGE, BUS_ADAPTER, SERVICE, DRIVER = 'platform.resource_bridge', 'platform.bus_adapter', 'platform.presentation', 'platform.driver'
-# The real-time control agent (``--rtc``): a bus-only resource in the `rtc_controller` format (plain copies of the 61850
+# The real-time control agent (the rtc mode): a bus-only resource in the `rtc_controller` format (plain copies of the 61850
 # hub's logical nodes). Controls reach it on RTC_CONTROL_TOPIC through a Resource Bridge bus end; it publishes its status
 # on RTC_STATUS_TOPIC every tick. Its fake 10 kW storage follows a 4.321 kW setpoint at 50 % state of charge.
-RTC_IDENTITY = 'der.rtc'
-RTC_CONTROL_TOPIC, RTC_STATUS_TOPIC, RTC_MODES_TOPIC = 'rtc/matrix/control', 'rtc/matrix/status', 'rtc/matrix/modes'
-RTC_CAPACITY_KW, RTC_W, RTC_SOC = 10.0, 4321, 50.0
+# (RTC_IDENTITY and its topics, capacity, power and state of charge: interoperability.testing.naming and .stimulus.)
 
 
 def write_csv(path: Path, rows: list[dict]):
@@ -290,13 +286,12 @@ def build(work: Path, ep: Endpoints, openfmb_mode: str, rtc: bool = False, persi
                 {'name': bridge_name('telemetry', 'RTC', 'OpenFMB'), 'source': status_end,
                  'target': {'uai': openfmb_alias('RTC', 'rtc', 'reading'), 'bus': True}}]
         store(RTC_IDENTITY, 'config', {
-            'ctrl_eval_engine_app_path': CEE_APP_PATH, 'julia_path': JULIA_PATH, 'mode_package': 'engine', 'resolution': ep.poll_interval,
+            'ctrl_eval_engine_app_path': cee_app_path(), 'julia_path': julia_path(), 'mode_package': 'engine', 'resolution': ep.poll_interval,
             'ess': {'class_name': 'FakeESS', 'power_capacity_kw': RTC_CAPACITY_KW, 'energy_capacity_kwh': 2 * RTC_CAPACITY_KW,
                     'initial_soc': RTC_SOC},
             'controller': {}, 'hub_topic': RTC_CONTROL_TOPIC, 'status_topic': RTC_STATUS_TOPIC, 'modes_topic': RTC_MODES_TOPIC,
-            'modes': [{'name': 'schedule', 'class_name': 'ChargeDischargeStorage', 'priority': 2, 'WSpt': RTC_W / 1000},
-                      {'name': 'limit', 'class_name': 'ActivePowerLimit', 'priority': 1, 'enabled': False, 'LimWMax': 100.0}]})
-    # The matrix bridges (device to device) are activated by run.py a round at a time (see rounds there); the stored
+            'modes': rtc_modes(RTC_W / 1000)})
+    # The matrix bridges (device to device) are activated a round at a time (see rounds.py); the stored
     # configuration starts with the others (the RTC's) only, so no target has two sources at once.
     store(RESOURCE_BRIDGE, 'config', adapter_config([b for b in bridges if not is_matrix_bridge(b)]))
 

@@ -36,9 +36,12 @@ dependencies = [
 # openfmb: protobuf encoding of OpenFMB profiles (icm.resources.codecs, through interop-cm-lib-resources) needs the protobuf runtime.
 discovery = ["pysunspec2>=1.3", "dnp3py>=0.6; python_version >= '3.11'"]
 openfmb = ["protobuf>=6.31.1"]
-# e2e: the real-platform and matrix harnesses (PlatformCLI, AgentSources, harness helpers), first released after
-# volttron-testing 0.5.1rc4; until then install the volttron-testing checkout (issue #9).
-e2e = ["volttron-testing>0.5.1rc4"]
+# e2e: interoperability.testing (the in-process matrix, its pytest plugin and parties) and the real-platform matrix:
+# volttron-testing's PlatformCLI, AgentSpec and waiting helpers (first released after 0.5.1rc4; until then install the
+# volttron-testing checkout, issue #9), pytest-timeout for the real-platform tests, protobuf for OpenFMB. The parties
+# also need the modular driver stack (the Modbus, DNP3 and IEEE 2030.5 interfaces and proxies, the MQTT proxy) and
+# dnp3py, not all of them published yet, so they are not listed.
+e2e = ["volttron-testing>0.5.1rc4", "pytest-timeout>=2.1", "protobuf>=6.31.1"]
 
 [project.scripts]
 interoperability-service = "interoperability.agent:main"

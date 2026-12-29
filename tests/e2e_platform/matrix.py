@@ -12,45 +12,41 @@ config store (``configs.py``). Around it, nothing of ours:
 * mosquitto as the OpenFMB broker and a paho/protobuf participant (``external/openfmb_party.py``).
 
 Every path is stimulated at one external party and observed at another; the platform is a black box. The OpenFMB paths
-run through the Message Bus Adapter (OpenFMB on the VOLTTRON bus) and the Resource Bridge's bus ends (``--openfmb bus``,
-the only mode since translate mode was removed on 2026-10-29).
+run through the Message Bus Adapter (OpenFMB on the VOLTTRON bus) and the Resource Bridge's bus ends. ``tests/
+test_e2e_platform.py`` brings the stack up (:meth:`PlatformMatrix.start_external`, :meth:`PlatformMatrix.start_platform`)
+and runs it a round at a time (:meth:`PlatformMatrix.run_round`, see ``rounds.py``).
 
-    python tests/e2e_platform/run.py --openfmb bus [--work DIR] [--keep] [--only telemetry:SunSpec>DNP3,...]
-
-Exit status is non-zero if any path fails. Takes several minutes (the first platform start builds its poetry project).
+The test session is not gevent-patched (``tests/conftest.py``): the SunSpec device and the OpenFMB participant serve
+from threads of their own, and a round's paths run side by side in daemon threads. Nothing here imports an agent
+module, which would patch the process.
 """
-from concurrent.futures import ThreadPoolExecutor
-import argparse
-import ast
-import copy
 import json
 import logging
-import os
 import re
-import shutil
-import socket
 import subprocess
-import sys
 import time
+from dataclasses import dataclass
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(HERE / 'external'))
+import threading
 
-import configs                                                                     # noqa: E402
-from configs import DEVICES, MRID, OPENFMB_FAMILY, PROTO, device_topic, openfmb_alias, roles   # noqa: E402
-from volttron_platform import Platform                                                      # noqa: E402
-from volttrontesting.harness import dig, free_port, near, port_open, wait_for               # noqa: E402
-from protocol_proxy.protocol.dnp3 import testing as dnp3_tool                     # noqa: E402
-import sep2                                                                        # noqa: E402
-from openfmb_party import OpenFmbParty                                             # noqa: E402
-from protocol_proxy.protocol.modbus.testing import ModbusMaster, SunSpecDevice     # noqa: E402
-from icm.resources.openfmb.bus import topic_of                                  # noqa: E402
-from icm.resources.codecs.openfmb import decode as decode_profile                # noqa: E402
+import pytest
+from volttrontesting.waiting import free_port, port_open, wait_for
 
-PROTOCOLS = ('SunSpec', 'DNP3', '2030.5', 'OpenFMB')
-W, HZ = 4321, 60
+from icm.resources.codecs.openfmb import decode as decode_profile
+from icm.resources.openfmb.bus import topic_of
+from interoperability.testing.paths import PathResult
+from interoperability.testing.naming import DEVICES, OPENFMB_FAMILY, PROTO, PROTOCOLS, openfmb_alias, roles
+from interoperability.testing.stimulus import HZ, PIN, W
+from protocol_proxy.protocol.dnp3 import testing as dnp3_tool
+from protocol_proxy.protocol.modbus.testing import ModbusMaster, SunSpecDevice
+
+from . import configs
+from .external import sep2
+from .external.openfmb_party import OpenFmbParty
+from .rounds import Round
+from .volttron_platform import Platform
+
 VAR, V_PHASE = -120, 240        # what the OpenFMB party reports (the other sources report W and Hz)
 # Each source orders its own limit, so a write that merely repeats the last value (which the bridges skip) is never
 # mistaken for a new one at a target several sources share. DNP3 carries it in tenths of a percent (AO_87, multiplier 0.1).
@@ -58,8 +54,36 @@ LIMIT = {'SunSpec': 50, 'DNP3': 40, '2030.5': 30, 'OpenFMB': 20}
 TARGET_OFFSET = {'SunSpec': 0, 'DNP3': 1, '2030.5': 2, 'OpenFMB': 3, 'RTC': 4}     # ... and a different one for each of its targets
 WMAX = 9876                     # a SunSpec WMax the platform carries up as DERSettings.setMaxW
 RTG_MAX_V_RAW = 2640            # DNP3 AI_3 (0.1 V): 264 V, carried up as DERCapability.rtgMaxV
-PIN = 111115
 SUNSPEC_CSV = configs.SUNSPEC_CASE / 'fake_sunspec_pv.modbus.csv'
+BRIDGE_SETTLE = 3.0             # seconds for the bus to register a reconfigured bridge's subscriptions
+
+
+def near(a, b, tol=1e-6) -> bool:
+    """Numeric equality within ``tol`` (observations may be ints, floats or None)."""
+    return a == pytest.approx(b, rel=0, abs=tol)
+
+
+def mmxu_w(message, key):
+    return message.get(key, {}).get('readingMMXU', {}).get('W', {}).get('net', {}).get('cVal', {}).get('mag')
+
+
+def control_root(family):
+    return (('solarControl', 'solarControlFSCC', 'SolarControlScheduleFSCH') if family == 'solar'
+            else ('essControl', 'essControlFSCC', 'essControlScheduleFSCH'))
+
+
+def curve_points(message, family):
+    a, b, c = control_root(family)
+    return message.get(a, {}).get(b, {}).get(c, {}).get('ValDCSG', {}).get('crvPts') or []
+
+
+@dataclass(frozen=True)
+class PlatformOptions:
+    rtc: bool = False
+    poll_interval: float = 2.0
+    persistent: bool = False
+    per_message: bool = False
+    sequential: bool = False
 
 
 class Mosquitto:
@@ -79,16 +103,14 @@ class Mosquitto:
         subprocess.run(['docker', 'rm', '-f', self.name], capture_output=True)
 
 
-class Matrix:
-    def __init__(self, args):
-        self.args = args
-        self.work = Path(args.work)
-        if self.work.exists() and not args.keep_work:
-            shutil.rmtree(self.work)
+class PlatformMatrix:
+    def __init__(self, work: Path, options: PlatformOptions):
+        self.work, self.options = Path(work), options
         self.work.mkdir(parents=True, exist_ok=True)
-        self.results = []
-        self.parties = {}
         self.platform = None
+        self.subscriber = None
+        self.bridges_active_for_all = False
+        self.openfmb_var = VAR
         self.log = logging.getLogger('e2e')
 
     # ---- lifecycle ----------------------------------------------------------------------------------------------
@@ -113,7 +135,7 @@ class Matrix:
         self.openfmb = OpenFmbParty(port=ports['mqtt'])
         outbound = [topic_of(openfmb_alias(p, roles(k, p, 'OpenFMB')[0], 'reading' if k == 'telemetry' else 'control'))
                     for p in DEVICES for k in ('telemetry', 'control')]
-        if self.args.rtc:
+        if self.options.rtc:
             outbound.append(topic_of(openfmb_alias('RTC', 'rtc', 'reading')))
         self.openfmb.start(outbound)
         self.endpoints = configs.Endpoints(
@@ -121,75 +143,142 @@ class Matrix:
             dnp3_outstation=('127.0.0.1', ports['dnp3_outstation']), dnp3_served_port=ports['dnp3_served'],
             sep2_server_url=self.go_server.url, sep2_served_port=ports['sep2_served'], sep2_notify_port=ports['sep2_notify'],
             mqtt=('127.0.0.1', ports['mqtt']), certs=certs, served_client_lfdi=self.go_client.lfdi, served_client_pin=PIN, client_pin=PIN,
-            poll_interval=self.args.poll_interval)
-        self.log.info('external parties up: %s', ports)
+            poll_interval=self.options.poll_interval)
+        self.log.info(f'external parties up: {ports}')
 
     def start_platform(self):
-        built = configs.build(self.work / 'configs', self.endpoints, self.args.openfmb, rtc=self.args.rtc,
-                              persistent=True if self.args.persistent else (False if self.args.per_message else None))
+        o = self.options
+        built = configs.build(self.work / 'configs', self.endpoints, 'bus', rtc=o.rtc,
+                              persistent=True if o.persistent else (False if o.per_message else None))
         self.configs = built
         self.platform = Platform(self.work / 'volttron_home', 'der-e2e')
         t0 = time.time()
         self.platform.start()
-        self.log.info('platform up in %.0fs', time.time() - t0)
+        self.log.info(f'platform up in {time.time() - t0:.0f}s')
         self.platform.store_all(built.entries, self.log.info)
-        self.platform.install_all(self.log.info, include_rtc=self.args.rtc)
-        status = self.platform.vctl('status')
-        self.log.info('vctl status:\n%s', status)
+        self.platform.install_all(self.log.info, include_rtc=o.rtc)
+        self.log.info(f'vctl status:\n{self.platform.vctl("status")}')
         if not wait_for(lambda: port_open('127.0.0.1', self.ports['sep2_served']), 120, 2):
-            raise RuntimeError('the platform never served its 2030.5 server port:\n' + self.platform.log_tail(60))
+            raise RuntimeError(f'the platform never served its 2030.5 server port:\n{self.platform.log_tail(60)}')
         if not wait_for(lambda: port_open('127.0.0.1', self.ports['sunspec_served']) and port_open('127.0.0.1', self.ports['dnp3_served']), 60, 2):
-            raise RuntimeError('the platform never served its Modbus unit or outstation:\n' + self.platform.log_tail(60))
+            raise RuntimeError(f'the platform never served its Modbus unit or outstation:\n{self.platform.log_tail(60)}')
         self.reports = open(self.work / 'resource_bridge_reports.log', 'w')
         self.subscriber = subprocess.Popen([str(self.platform.bin / 'vctl'), 'subscribe', 'resource_bridge/'], env=self.platform.env,
                                            stdout=self.reports, stderr=subprocess.STDOUT)
         self.go_client.start()
         ready = self.go_client.wait_for_log(r'DER capability and settings reported|Phase 4|MirrorUsagePoint', 180)
-        self.log.info('go client: %s', ready)
+        self.log.info(f'go client: {ready}')
         if not ready:
-            raise RuntimeError('the Go DER client never completed its DER setup against the served server:\n' + self.go_client.logs()[-3000:])
+            raise RuntimeError(f'the Go DER client never completed its DER setup against the served server:\n{self.go_client.logs()[-3000:]}')
         # The bus adapter serves the SunSpec device's reading profile from every poll: the first one shows the chain is live.
         # That bridge is a matrix bridge, so it is activated here for the readiness check; the first round reconfigures.
         self.activate_bridges([configs.bridge_name('telemetry', 'SunSpec', 'OpenFMB')])
         family = OPENFMB_FAMILY['SunSpec']
         topic = topic_of(openfmb_alias('SunSpec', 'client', 'reading'))
         first = self.openfmb.wait_for(topic, PROTO[family][0], timeout=120)
-        self.log.info('first reading profile at the broker: %s', 'yes' if first else 'no')
+        self.log.info(f'first reading profile at the broker: {"yes" if first else "no"}')
         if not first:
-            raise RuntimeError('no reading profile reached the broker within 120 s:\n' + self.platform.log_tail(80))
-        if self.args.rtc:
+            raise RuntimeError(f'no reading profile reached the broker within 120 s:\n{self.platform.log_tail(80)}')
+        if o.rtc:
             # The agent's modes reach the served outstation (DWMX.LimW read-back as AI 148) through the Resource Bridge;
             # an independent 1815.2 master reads it there, as for every other observation of the platform's black box.
             # Devices re-assert their standing limits on start-up (the SunSpec unit's register default is 10000), so the
             # first read-back is whatever the last source said; its presence is what proves the chain, and rtc_reset
             # restores a known state before each control path.
             view = wait_for(lambda: (lambda v: v if v.get('LimWMax') is not None else None)(self.rtc_limit_view()), 240, 5)
-            self.log.info('RTC agent limit read-back at the served outstation: %s', view)
+            self.log.info(f'RTC agent limit read-back at the served outstation: {view}')
             if not view:
                 raise RuntimeError('the RTC agent\'s limit never reached the served outstation (Julia start-up or install failure):\n'
                                    + self.platform.log_tail(80))
 
-    def stop(self):
-        logs = self.work / 'logs'
-        logs.mkdir(exist_ok=True)
-        if getattr(self, 'subscriber', None) is not None:
+    def stop_platform(self):
+        if self.subscriber is not None:
             self.subscriber.terminate()
             self.reports.close()
-        for name, fn in (('go client', lambda: self.go_client.stop(logs / 'go_client.log')), ('platform', lambda: self.platform and self.platform.shutdown()),
-                         ('go server', lambda: (logs / 'go_server.log').write_text(self.go_server.logs()) and self.go_server.stop()),
-                         ('outstation', lambda: (logs / 'outstation.log').write_text(self.outstation.logs()) and self.outstation.stop()),
-                         ('sunspec device', lambda: self.sunspec_device.stop()), ('openfmb', lambda: self.openfmb.stop()),
-                         ('mosquitto', lambda: self.mosquitto.stop())):
-            try:
-                if not (self.args.keep and name in ('platform', 'go server', 'outstation', 'mosquitto')):
-                    fn()
-            except Exception as e:
-                self.log.warning('stopping %s: %r', name, e)
+            self.subscriber = None
+        logs = self.work / 'logs'
+        logs.mkdir(exist_ok=True)
+        self._stop_all([('go client', lambda: self.go_client.stop(logs / 'go_client.log')),
+                        ('platform', lambda: self.platform and self.platform.shutdown())])
 
-    # ---- the matrix -----------------------------------------------------------------------------------------------
-    def record(self, kind, src, dst, ok, detail):
-        self.results.append((kind, src, dst, bool(ok), detail))
-        print(f'{"PASS" if ok else "FAIL"} {kind:9} {src:>7} -> {dst:<7} {detail}', flush=True)
+    def stop_external(self):
+        logs = self.work / 'logs'
+        logs.mkdir(exist_ok=True)
+        self._stop_all([('go server', lambda: (logs / 'go_server.log').write_text(self.go_server.logs()) and self.go_server.stop()),
+                        ('outstation', lambda: (logs / 'outstation.log').write_text(self.outstation.logs()) and self.outstation.stop()),
+                        ('sunspec device', lambda: self.sunspec_device.stop()), ('openfmb', lambda: self.openfmb.stop()),
+                        ('mosquitto', lambda: self.mosquitto.stop())])
+
+    def _stop_all(self, steps, deadline: float = 120.0):
+        """Each step in a daemon thread of its own, all within ``deadline``: a stuck client library must not hold the
+        session (a daemon thread left behind does not keep the interpreter from exiting)."""
+        def run(name, fn):
+            try:
+                fn()
+            except Exception as e:
+                self.log.warning(f'stopping {name}: {e!r}')
+        threads = [threading.Thread(target=run, args=(name, fn), name=f'stop {name}', daemon=True) for name, fn in steps]
+        for t in threads:
+            t.start()
+        end = time.monotonic() + deadline
+        for t in threads:
+            t.join(max(0.0, end - time.monotonic()))
+        for t in threads:
+            if t.is_alive():
+                self.log.warning(f'{t.name} did not finish within {deadline:.0f} s; left behind')
+
+    def log_tail(self, lines=60) -> str:
+        return self.platform.log_tail(lines) if self.platform is not None else ''
+
+    # ---- rounds -------------------------------------------------------------------------------------------------
+    def run_round(self, rnd: Round, wanted) -> dict:
+        """Run the ``wanted`` paths of ``rnd`` (side by side unless they are alone); returns ``{path: PathResult}``."""
+        paths = [p for p in rnd.paths if p in wanted]
+        if not paths:
+            return {}
+        if rnd.kind == 'rtc':
+            return {p: self._timed(p, lambda p=p: self._rtc_path(p)) for p in paths}
+        if self.options.sequential:
+            if not self.bridges_active_for_all:
+                # Every matrix bridge at once and one path at a time: the pre-2026-10-23 behaviour, kept for comparison.
+                self.activate_bridges(sorted(configs.MATRIX_BRIDGE_NAMES))
+                self.bridges_active_for_all = True
+        else:
+            self.activate_bridges([configs.bridge_name(p.kind, p.src, p.dst) for p in paths])
+            if rnd.kind == 'telemetry' and any(p.src == '2030.5' and p.dst in ('DNP3', 'SunSpec') for p in paths):
+                self.refresh_go_client()
+        run = self.telemetry if rnd.kind == 'telemetry' else self.control
+        if len(paths) == 1:
+            p = paths[0]
+            return {p: self._timed(p, lambda: run(p.src, p.dst))}
+        results = {}
+
+        def one(p):
+            results[p] = self._timed(p, lambda: run(p.src, p.dst))
+        threads = [threading.Thread(target=one, args=(p,), name=f'{p}', daemon=True) for p in paths]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        return results
+
+    def _rtc_path(self, path):
+        if path.dst == 'RTC':
+            self.rtc_reset()
+            return self.control(path.src, 'RTC')
+        return self.telemetry_rtc(path.dst)
+
+    def _timed(self, path, fn) -> PathResult:
+        t0 = time.time()
+        try:
+            ok, detail = fn()
+            result = PathResult(path, bool(ok), detail=detail)
+        except Exception as e:
+            self.log.exception(f'{path.kind} {path.src} -> {path.dst}')
+            result = PathResult(path, False, detail=f'{type(e).__name__}: {e}', error=e)
+        result.seconds = time.time() - t0
+        self.log.info(result.line())
+        return result
 
     # ---- the RTC agent: observed through its status topic, commanded through its hub topic ----------------------
     def rtc_limit_view(self):
@@ -211,9 +300,8 @@ class Matrix:
         soc = configs.RTC_SOC
         if dst == 'OpenFMB':
             topic = topic_of(openfmb_alias('RTC', 'rtc', 'reading'))
-            got = self.openfmb.wait_for(topic, PROTO['ess'][0],
-                                        lambda m: near(dig(m, 'essReading', 'readingMMXU', 'W', 'net', 'cVal', 'mag'), configs.RTC_W), timeout=60)
-            return self.expect({'W': dig(got or {}, 'essReading', 'readingMMXU', 'W', 'net', 'cVal', 'mag')}, {'W': configs.RTC_W})
+            got = self.openfmb.wait_for(topic, PROTO['ess'][0], lambda m: near(mmxu_w(m, 'essReading'), configs.RTC_W), timeout=60)
+            return self.expect({'W': mmxu_w(got or {}, 'essReading')}, {'W': configs.RTC_W})
         if dst == 'SunSpec':
             def read():
                 sf = self.sunspec_master.read_point('713_Pct_SF') or 0
@@ -231,15 +319,12 @@ class Matrix:
                 status = self.go_server.fetch('/edev/1/der/1/ders', sep.DERStatus)
                 value = getattr(getattr(status, 'stateOfChargeStatus', None), 'value', None)
                 return {'stateOfChargeStatus': value}
+
             def ok(v):
                 return v is not None and (near(v, soc) or near(v, soc * 100))      # percent, or 2030.5's hundredths of a percent
             got = wait_for(lambda: (lambda g: g if ok(g['stateOfChargeStatus']) else None)(read()), 90, 3) or read()
             return ok(got['stateOfChargeStatus']), f'observed {got}, expected {soc} % (as percent or hundredths)'
         raise ValueError(dst)
-
-    def wanted(self, kind, src, dst):
-        only = self.args.only
-        return not only or f'{kind}:{src}>{dst}' in only
 
     def dnp3_read(self, indices, timeout=40):
         """What an independent master reads from the outstation the platform serves (one integrity poll)."""
@@ -258,11 +343,11 @@ class Matrix:
         return not bad, f'observed {observed}' + (f', expected {expected}' if bad else '')
 
     # telemetry targets: observe the external party on the target side
-    def observe_telemetry(self, dst, expected_sunspec=None, expected_dnp3=None, expected_sep2=None, source_profile=None, timeout=45):
+    def observe_telemetry(self, dst, expected_sunspec=None, expected_dnp3=None, expected_sep2=None, timeout=45):
         if dst == 'SunSpec':
             def read():
                 return {name: self.sunspec_master.read_point(name) for name in expected_sunspec}
-            got = wait_for(lambda: read() if all(near(read()[k], v) for k, v in expected_sunspec.items()) else None, timeout, 2) or read()
+            got = wait_for(lambda: (lambda g: g if all(near(g[k], v) for k, v in expected_sunspec.items()) else None)(read()), timeout, 2) or read()
             return self.expect(got, expected_sunspec)
         if dst == 'DNP3':
             indices = list(expected_dnp3)
@@ -275,8 +360,10 @@ class Matrix:
             return self.expect(got, expected_dnp3)
         if dst == '2030.5':
             from protocol_proxy.protocol.ieee2030_5.models import sep
+
             def quantity(v):
                 return None if v is None else v.value * 10 ** (v.multiplier or 0)
+
             def read():
                 out = {}
                 if 'setMaxW' in expected_sep2:
@@ -286,6 +373,7 @@ class Matrix:
                 if 'readings' in expected_sep2:
                     out['readings'] = self.go_server.readings_accepted()
                 return out
+
             def satisfied(got):
                 return all((got.get(k, 0) > v if k == 'readings' else near(got.get(k), v)) for k, v in expected_sep2.items())
             got = wait_for(lambda: (lambda g: g if satisfied(g) else None)(read()), timeout, 3) or read()
@@ -303,6 +391,7 @@ class Matrix:
             # The reference outstation logs analog operates; it logs nothing for binary ones, so BO_17 (the enable) is
             # verified through the driver's report of the outstation's DNP3 response (see resource_bridge_reports.log).
             raw = limit * 10
+
             def read():
                 return [int(v) for v in re.findall(r'Outstation received Direct Operate AO87 = (-?\d+)', self.outstation.logs()[since:])]
             wait_for(lambda: raw in read(), timeout, 1)
@@ -322,6 +411,7 @@ class Matrix:
                 events = re.findall(r'statemachine: .*?→ (EVENT_\w+)|DERControlList (?:poll|refreshed).*\+(\d+) new', text)
                 reports = [float(p) for p in re.findall(r'P=(-?[\d.]+)W', text)]
                 return events, reports
+
             def satisfied():
                 events, reports = read()
                 return bool(events) and any(abs(p - limit) <= 2 for p in reports)
@@ -332,94 +422,27 @@ class Matrix:
                         f' of 10 kW: the hundredths-of-percent convention of opModMaxLimW)')
         raise ValueError(dst)
 
-    def rounds(self, kind):
-        """The paths of one kind grouped so that no target has two sources at once: a Latin square over the devices
-        pairs every target with a different source in each round, so a round's paths run side by side and the rounds
-        run in sequence. A target fed by two sources at once would hold whichever wrote last, and a check would be a
-        coin toss (seen with the 2030.5 rating both SunSpec's nameplate and DNP3 carried)."""
-        n = len(PROTOCOLS)
-        for shift in range(1, n):
-            pairs = [(PROTOCOLS[(i + shift) % n], PROTOCOLS[i]) for i in range(n)]
-            pairs = [(src, dst) for src, dst in pairs if self.wanted(kind, src, dst)]
-            if pairs:
-                yield pairs
-
     def activate_bridges(self, names, timeout=30):
         """Store the Resource Bridge's configuration with these matrix bridges (the permanent ones, the RTC's, stay)
         and wait until the adapter has reported each of them started."""
-        log_path = self.work / 'volttron.log'
+        log_path = self.platform.log
         offset = log_path.stat().st_size if log_path.exists() else 0
         bridges = [b for b in self.configs.bridges if not configs.is_matrix_bridge(b) or b['name'] in names]
         path = configs.write_adapter_config(self.work / 'configs', bridges)
         self.platform.store_config(configs.RESOURCE_BRIDGE, 'config', path)
 
         def started():
+            if not log_path.exists():
+                return False
             with open(log_path, errors='replace') as f:
                 f.seek(offset)
                 text = f.read()
             return all(f'Bridge {name}:' in text for name in names)
         if wait_for(started, timeout, 0.5):
-            self.log.info('bridges active: %s', ', '.join(names))
+            self.log.info(f'bridges active: {", ".join(names)}')
         else:
-            self.log.warning('not every bridge of %s reported started within %ss', names, timeout)
-        time.sleep(self.BRIDGE_SETTLE)     # let the bus register the new subscriptions before any stimulus
-
-    BRIDGE_SETTLE = 3.0
-
-    def run_paths(self, kind, pairs):
-        """Run these paths, side by side unless --sequential, recording each result."""
-        def one(pair):
-            src, dst = pair
-            try:
-                ok, detail = (self.telemetry if kind == 'telemetry' else self.control)(src, dst)
-            except Exception as e:
-                ok, detail = False, f'{type(e).__name__}: {e}'
-                self.log.exception('%s %s -> %s', kind, src, dst)
-            self.record(kind, src, dst, ok, detail)
-        if self.args.sequential or len(pairs) == 1:
-            for pair in pairs:
-                one(pair)
-        else:
-            with ThreadPoolExecutor(max_workers=len(pairs), thread_name_prefix=kind) as pool:
-                list(pool.map(one, pairs))
-
-    def run(self):
-        if self.args.sequential:
-            # Every matrix bridge at once and one path at a time: the pre-2026-10-23 behaviour, kept for comparison.
-            self.activate_bridges(sorted(configs.MATRIX_BRIDGE_NAMES))
-            for kind in ('telemetry', 'control'):
-                for src in PROTOCOLS:
-                    for dst in PROTOCOLS:
-                        if src != dst and self.wanted(kind, src, dst):
-                            self.run_paths(kind, [(src, dst)])
-        else:
-            for kind in ('telemetry', 'control'):
-                for pairs in self.rounds(kind):
-                    self.activate_bridges([configs.bridge_name(kind, src, dst) for src, dst in pairs])
-                    if kind == 'telemetry' and any(src == '2030.5' and dst in ('DNP3', 'SunSpec') for src, dst in pairs):
-                        self.refresh_go_client()
-                    self.run_paths(kind, pairs)
-        # ---- the RTC agent: controls into its modes, its status out ----
-        if self.args.rtc:
-            for src in PROTOCOLS:
-                if not self.wanted('control', src, 'RTC'):
-                    continue
-                try:
-                    self.rtc_reset()
-                    ok, detail = self.control(src, 'RTC')
-                except Exception as e:
-                    ok, detail = False, f'{type(e).__name__}: {e}'
-                    self.log.exception('control %s -> RTC', src)
-                self.record('control', src, 'RTC', ok, detail)
-            for dst in PROTOCOLS:
-                if not self.wanted('telemetry', 'RTC', dst):
-                    continue
-                try:
-                    ok, detail = self.telemetry_rtc(dst)
-                except Exception as e:
-                    ok, detail = False, f'{type(e).__name__}: {e}'
-                    self.log.exception('telemetry RTC -> %s', dst)
-                self.record('telemetry', 'RTC', dst, ok, detail)
+            self.log.warning(f'not every bridge of {names} reported started within {timeout}s')
+        time.sleep(BRIDGE_SETTLE)     # let the bus register the new subscriptions before any stimulus
 
     def refresh_go_client(self):
         """Make the 2030.5 client report its capability and settings again. It does so once, when it registers, so a
@@ -439,7 +462,7 @@ class Matrix:
             transitions = re.findall(r'statemachine: \S+ → (EVENT_\w+|DEFAULT)', self.go_client.logs())
             return not transitions or transitions[-1] in ('DEFAULT', 'EVENT_COMPLETED', 'EVENT_CANCELLED')
         if not wait_for(idle, timeout, 2):
-            self.log.warning('the 2030.5 client still has a control event running after %ss', timeout)
+            self.log.warning(f'the 2030.5 client still has a control event running after {timeout}s')
 
     def clear_openfmb(self, kind, src, dst):
         """Forget the party's received messages on this path's topic only; a path whose target is not OpenFMB has no
@@ -463,15 +486,16 @@ class Matrix:
             key = 'solarReading' if family == 'solar' else 'essReading'
             # The OpenFMB party reports quantities the other sources do not (reactive power, a phase voltage), so what
             # arrives at the target is attributable to it; the bridges write changes only, so the values move each time.
-            self.openfmb_var = getattr(self, 'openfmb_var', VAR) - 1
+            self.openfmb_var -= 1
+            var = self.openfmb_var
             before = self.go_server.readings_accepted()
             self.openfmb.publish(topic_of(openfmb_alias(dst, role, 'reading')), PROTO[family][0],
-                                 {key: {'readingMMXU': {'VAr': {'net': {'cVal': {'mag': self.openfmb_var}}}, 'PhV': {'phsA': {'cVal': {'mag': V_PHASE}}}}}})
+                                 {key: {'readingMMXU': {'VAr': {'net': {'cVal': {'mag': var}}}, 'PhV': {'phsA': {'cVal': {'mag': V_PHASE}}}}}})
             if dst == '2030.5':
                 return self.observe_telemetry(dst, expected_sep2={'readings': before})
             if dst == 'SunSpec':
-                return self.observe_telemetry(dst, expected_sunspec={'701_Var': self.openfmb_var, '701_VL1': V_PHASE * 10})      # V_SF -1
-            return self.observe_telemetry(dst, expected_dnp3={541: self.openfmb_var, 547: V_PHASE}, timeout=60)
+                return self.observe_telemetry(dst, expected_sunspec={'701_Var': var, '701_VL1': V_PHASE * 10})      # V_SF -1
+            return self.observe_telemetry(dst, expected_dnp3={541: var, 547: V_PHASE}, timeout=60)
         if dst == 'OpenFMB':
             family = OPENFMB_FAMILY[src]
             role = roles('telemetry', src, 'OpenFMB')[0]
@@ -481,14 +505,15 @@ class Matrix:
                 # The Go client's readings follow its PV simulator; the profile at the broker must carry one of them.
                 reports = [r['P'] for r in self.go_client.reports()[-20:]]
                 got = self.openfmb.wait_for(topic_of(openfmb_alias(src, role, 'reading')), PROTO[family][0],
-                                            lambda m: dig(m, key, 'readingMMXU', 'W', 'net', 'cVal', 'mag') is not None, timeout=60)
-                w = dig(got or {}, key, 'readingMMXU', 'W', 'net', 'cVal', 'mag')
+                                            lambda m: mmxu_w(m, key) is not None, timeout=60)
+                w = mmxu_w(got or {}, key)
                 reports += [r['P'] for r in self.go_client.reports()[-20:]]
                 ok = got is not None and any(near(w, p, 1.0) for p in reports)
                 return ok, f'ESSReadingProfile W={w}; Go client reported P in {sorted(set(reports))[-4:]}'
             got = self.openfmb.wait_for(topic_of(openfmb_alias(src, role, 'reading')), PROTO[family][0],
-                                        lambda m: near(dig(m, key, 'readingMMXU', 'W', 'net', 'cVal', 'mag'), W), timeout=60)
-            view = {'W': dig(got or {}, key, 'readingMMXU', 'W', 'net', 'cVal', 'mag'), 'Hz': dig(got or {}, key, 'readingMMXU', 'Hz', 'mag')}
+                                        lambda m: near(mmxu_w(m, key), W), timeout=60)
+            got = got or {}
+            view = {'W': mmxu_w(got, key), 'Hz': got.get(key, {}).get('readingMMXU', {}).get('Hz', {}).get('mag')}
             return self.expect(view, {'W': W, 'Hz': HZ})
         if dst == 'SunSpec':
             if src == '2030.5':
@@ -532,19 +557,19 @@ class Matrix:
                                                            control_loop_interval=5, name=f'e2e-dnp3-master-{int(time.time())}').start()
                 wrote = master.wait_for_log(rf'wrote AO87 = {limit * 10}', 30)
                 if not wrote:
-                    return False, 'the reference control station never wrote AO87 to the served outstation: ' + master.logs()[-500:]
+                    return False, f'the reference control station never wrote AO87 to the served outstation: {master.logs()[-500:]}'
                 if dst == 'RTC':
                     # The agent's read-back is observed by another master on the same single-connection outstation.
                     master.stop()
                     master = None
             elif src == '2030.5':
                 created = self.go_server.create_control(limit)
-                self.log.info('go server control %s: opModMaxLimW %s', created, limit)
+                self.log.info(f'go server control {created}: opModMaxLimW {limit}')
             elif src == 'OpenFMB':
                 family = OPENFMB_FAMILY[dst]
                 role = roles('control', 'OpenFMB', dst)[1]
-                a, b, c = (('solarControl', 'solarControlFSCC', 'SolarControlScheduleFSCH') if family == 'solar'
-                           else ('essControl', 'essControlFSCC', 'essControlScheduleFSCH'))
+                a, b, c = control_root(family)
+
                 def profile(value, enabled):
                     entry = {'startTime': {'seconds': int(time.time())},
                              'control': {'limitWOperation': {'maxLimParameter': {'modEna': enabled}, 'wMaxSptVal': value}}}
@@ -557,11 +582,10 @@ class Matrix:
             if dst == 'OpenFMB':
                 family = OPENFMB_FAMILY[src]
                 role = roles('control', src, 'OpenFMB')[0]
-                a, b, c = (('solarControl', 'solarControlFSCC', 'SolarControlScheduleFSCH') if family == 'solar'
-                           else ('essControl', 'essControlFSCC', 'essControlScheduleFSCH'))
                 # The source device pushes the limit and its enable as it receives them, possibly as separate writes, so
                 # the broker may see them in separate control profiles: both must have arrived since the stimulus.
                 topic, proto = topic_of(openfmb_alias(src, role, 'control')), PROTO[family][1]
+
                 def seen():
                     limits, enables = [], []
                     for payload in self.openfmb.messages_on(topic):
@@ -569,11 +593,13 @@ class Matrix:
                             m = decode_profile(proto, payload)
                         except Exception:
                             continue
-                        for pt in dig(m, a, b, c, 'ValDCSG', 'crvPts') or []:
-                            limits.append(dig(pt, 'control', 'limitWOperation', 'wMaxSptVal'))
-                            enables.append(dig(pt, 'control', 'limitWOperation', 'maxLimParameter', 'modEna'))
+                        for pt in curve_points(m, family):
+                            operation = pt.get('control', {}).get('limitWOperation', {})
+                            limits.append(operation.get('wMaxSptVal'))
+                            enables.append(operation.get('maxLimParameter', {}).get('modEna'))
                     return limits, enables
                 need_enable = src != 'DNP3'            # the reference control station cannot toggle BO_17, so no change to carry
+
                 def satisfied():
                     limits, enables = seen()
                     return any(near(v, limit) for v in limits) and (not need_enable or any(e is True for e in enables))
@@ -588,54 +614,8 @@ class Matrix:
                 master.stop()
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--openfmb', choices=('bus',), default='bus', help='OpenFMB on the VOLTTRON bus (the only mode; translate mode was removed 2026-10-29)')
-    parser.add_argument('--rtc', action='store_true', help='also install the real-time control agent and run its eight paths')
-    parser.add_argument('--work', default=os.environ.get('E2E_PLATFORM_WORK', '/tmp/e2e-platform'))
-    parser.add_argument('--keep', action='store_true', help='leave the platform and the containers running afterwards')
-    parser.add_argument('--keep-work', action='store_true', help='do not wipe the work directory first')
-    parser.add_argument('--only', help='comma-separated paths, e.g. telemetry:SunSpec>DNP3,control:OpenFMB>2030.5')
-    parser.add_argument('--poll-interval', type=float, default=2.0)
-    parser.add_argument('--persistent', action='store_true',
-                        help='force persistent IPC connections to every proxy (the interfaces default to this)')
-    parser.add_argument('--sequential', action='store_true',
-                        help='all matrix bridges at once and one path at a time (the pre-2026-10-23 behaviour)')
-    parser.add_argument('--per-message', action='store_true',
-                        help='force one IPC connection per message to every proxy (the pre-2026-10-22 behaviour)')
-    args = parser.parse_args(argv)
-    args.only = set(args.only.split(',')) if args.only else None
-    Path(args.work).mkdir(parents=True, exist_ok=True)
-    logging.basicConfig(filename=os.environ.get('E2E_LOG', str(Path(args.work) / 'e2e.log')), level=logging.INFO,
-                        format='%(asctime)s %(name)s %(levelname)s %(message)s')
-    logging.getLogger('e2e').addHandler(logging.StreamHandler(sys.stdout))
-    matrix = Matrix(args)
-    code = 2
-    try:
-        t0 = time.time()
-        matrix.start_external()
-        matrix.start_platform()
-        print(f'stack up in {time.time() - t0:.0f}s; openfmb mode {args.openfmb}', flush=True)
-        matrix.run()
-        failed = [(k, s, d) for k, s, d, ok, _ in matrix.results if not ok]
-        print(f'\n{len(matrix.results) - len(failed)}/{len(matrix.results)} passed' + (f'; FAILED: {[f"{k} {s}>{d}" for k, s, d in failed]}' if failed else ''))
-        code = 1 if failed else 0
-    except Exception:
-        import traceback
-        traceback.print_exc()
-        if matrix.platform is not None:
-            print(matrix.platform.log_tail(60))
-    finally:
-        # Teardown in a thread with a deadline: a stuck client library must not keep the run alive.
-        import threading
-        stopper = threading.Thread(target=matrix.stop, daemon=True)
-        stopper.start()
-        stopper.join(120)
-        if stopper.is_alive():
-            print('teardown did not finish within 120 s; exiting anyway', flush=True)
-    sys.stdout.flush()
-    os._exit(code)
+def all_paths(rounds) -> list:
+    return [p for r in rounds for p in r.paths]
 
 
-if __name__ == '__main__':
-    sys.exit(main())
+__all__ = ['PlatformMatrix', 'PlatformOptions', 'Mosquitto', 'PROTOCOLS', 'all_paths']

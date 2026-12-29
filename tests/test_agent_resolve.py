@@ -7,8 +7,9 @@ import pytest
 
 import interoperability.agent as agent_module
 from icm.transforms.parser import TransformParser
+from interoperability.testing.naming import SUNSPEC_CASE
 
-CASE = Path(__file__).parent / 'integration' / 'fake_sunspec' / 'service_scaling' / 'presentation_config.json'
+CASE = SUNSPEC_CASE / 'presentation_config.json'
 
 
 @pytest.fixture

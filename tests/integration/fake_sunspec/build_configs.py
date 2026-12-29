@@ -4,8 +4,9 @@ Input (this directory):
   device_1547.json     pysunspec2 JSON description of a SunSpec 1547 device (models 1, 701-713), the offline
                        stand-in for scanning a real inverter over Modbus
 
-Outputs (this directory, overwritten), one sub-directory per scaling mode:
+Outputs (overwritten), one directory per scaling mode:
   service_scaling/   the driver publishes raw registers and scale factors; the transforms scale
+                     (package data the matrix reads: src/interoperability/testing/cases/fake_sunspec/)
   driver_scaling/      the driver applies scale factors (registry Transform column); the transforms do not
 
 Each holds the fake and modbus driver registries, the device configs for both interfaces, the presentation
@@ -22,8 +23,11 @@ from pathlib import Path
 
 from interoperability.discovery import ieee2030_5
 from interoperability.discovery.sunspec import discover_file, write_case
+from interoperability.testing.naming import CASES
 
 HERE = Path(__file__).resolve().parent
+# The service-scaling case is package data of interoperability.testing (the matrix reads it); driver_scaling stays here.
+SERVICE_CASE = CASES / HERE.name / 'service_scaling'
 DEVICE_FORMAT = 'fake_sunspec_pv'
 DEVICE_TOPIC = 'devices/site1/feeder1/pv_inverter'
 UAI = ['site1', 'pv_inverter']
@@ -42,14 +46,18 @@ ALIASES = {
 }
 
 
+def out_dir(scaling: str) -> Path:
+    return SERVICE_CASE if scaling == 'service' else HERE / f'{scaling}_scaling'
+
+
 def main() -> None:
     device = discover_file(HERE / 'device_1547.json')
     for scaling in ('service', 'driver'):
-        written = write_case(device, HERE / f'{scaling}_scaling', device_format=DEVICE_FORMAT, device_topic=DEVICE_TOPIC,
+        written = write_case(device, out_dir(scaling), device_format=DEVICE_FORMAT, device_topic=DEVICE_TOPIC,
                              uai=UAI, scaling=scaling, alias_formats=ALIASES)
         print(f'{scaling} scaling: {len(written)} files under {written["presentation_config"].parent}')
         registry = ieee2030_5.load_registry(written['presentation_config'])
-        mirror = ieee2030_5.write_case(registry, DEVICE_FORMAT, HERE / f'{scaling}_scaling', mirror_format=MIRROR_FORMAT,
+        mirror = ieee2030_5.write_case(registry, DEVICE_FORMAT, out_dir(scaling), mirror_format=MIRROR_FORMAT,
                                        device_topic=MIRROR_TOPIC, uai=MIRROR_UAI, alias='pv_sep2_2030_5',
                                        server_url='https://127.0.0.1:8443', pin=111115, notify_host='127.0.0.1')
         print(f'{scaling} scaling: 2030.5 mirror {len(mirror)} files')
