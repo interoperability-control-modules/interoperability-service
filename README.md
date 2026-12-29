@@ -831,8 +831,8 @@ managers after each module. `pytest -k telemetry-SunSpec-to-DNP3` selects a path
 `tests/test_e2e_platform.py` (opt-in with `E2E_PLATFORM=1`; see `tests/e2e_platform/README.md`) runs the matrix
 on a real platform against independent external parties, one test per path and mode. It installs the agents by
 distribution name, so `vctl install` takes the copies installed in the test environment: this service, the Resource
-Bridge (`volttron-resource-bridge`), the Message Bus Adapter (`volttron-message-bus-adapter`) and, for the `rtc`
-mode, the RTC agent (`volttron-realtime-control`) are not published and must be installed there (editable
+Bridge (`interop-cm-resource-bridge`), the Message Bus Adapter (`interop-cm-message-bus-adapter`) and, for the `rtc`
+mode, the RTC agent (`interop-cm-realtime-control`) are not published and must be installed there (editable
 checkouts will do). The environment variables it reads:
 
 | Variable | What it names |

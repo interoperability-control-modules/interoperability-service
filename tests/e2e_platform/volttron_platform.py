@@ -23,10 +23,11 @@ EXCLUDED = ('protocol-proxy-dnp3', 'dnp3py', 'volttron-lib-dnp3-driver', 'volttr
 # Exact distribution names, never short ones a package index could resolve to something else.
 AGENTS = [AgentSpec('volttron-platform-driver', 'platform.driver', 'driver'),
           AgentSpec('interoperability-service', 'platform.presentation', 'interop'),
-          AgentSpec('volttron-resource-bridge', 'platform.resource_bridge', 'resource_bridge'),
-          AgentSpec('volttron-message-bus-adapter', 'platform.bus_adapter', 'bus_adapter')]
-RTC_AGENT = AgentSpec('volttron-realtime-control', RTC_IDENTITY, 'rtc')     # the real-time control agent (rtc mode)
-UNPUBLISHED = ('interoperability-service', 'volttron-resource-bridge', 'volttron-message-bus-adapter', 'volttron-realtime-control')
+          AgentSpec('interop-cm-resource-bridge', 'platform.resource_bridge', 'resource_bridge'),
+          AgentSpec('interop-cm-message-bus-adapter', 'platform.bus_adapter', 'bus_adapter')]
+RTC_AGENT = AgentSpec('interop-cm-realtime-control', RTC_IDENTITY, 'rtc')     # the real-time control agent (rtc mode)
+UNPUBLISHED = ('interoperability-service', 'interop-cm-resource-bridge', 'interop-cm-message-bus-adapter',
+               'interop-cm-realtime-control')
 
 
 class Platform(PlatformCLI):

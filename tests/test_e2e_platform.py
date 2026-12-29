@@ -110,15 +110,15 @@ def e2e_mode(request):
     if _gevent_patched():
         pytest.skip('this session is gevent-patched (an agent module was imported); the external parties\' threaded servers '
                     'need plain sockets: run E2E_PLATFORM=1 pytest tests/test_e2e_platform.py on its own')
-    missing = [d for d in UNPUBLISHED if d != 'volttron-realtime-control' and not _installed(d)]
+    missing = [d for d in UNPUBLISHED if d != 'interop-cm-realtime-control' and not _installed(d)]
     if missing:
         pytest.skip(f'install {", ".join(missing)} in this environment (not published; vctl installs the environment\'s copy)')
     if mode == 'rtc':
         for module in ('rt_control', 'julia'):
             if importlib.util.find_spec(module) is None:
                 pytest.skip(f'{module} is not installed (the rtc mode)')
-        if not _installed('volttron-realtime-control'):
-            pytest.skip('install volttron-realtime-control in this environment for the rtc mode')
+        if not _installed('interop-cm-realtime-control'):
+            pytest.skip('install interop-cm-realtime-control in this environment for the rtc mode')
         app = os.environ.get('CEE_APP_PATH')
         if not app or not Path(app).is_dir():
             pytest.skip('set CEE_APP_PATH to the CtrlEvalEngine app directory for the rtc mode')
