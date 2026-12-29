@@ -5,8 +5,8 @@ environment in a poetry project; the project leaves out the dnp3py packages, who
 reconcile, which is harmless: agents import from this venv regardless.
 
 The agents are installed by distribution name: ``vctl install <name>`` takes the copy installed in this environment,
-else the package index's. The Resource Bridge, the Message Bus Adapter and the RTC agent are not published, so they
-must be installed in the environment (as editable checkouts, for instance); so must this service."""
+else the package index's. This service, the Resource Bridge, the Message Bus Adapter and the RTC agent must be
+installed in the environment (as editable checkouts, for instance), so the platform runs the code under test."""
 from pathlib import Path
 
 from volttrontesting.configs import AgentSpec

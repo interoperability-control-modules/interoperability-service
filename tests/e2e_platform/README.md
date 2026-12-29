@@ -68,7 +68,7 @@ verified through the Resource Bridge's report of the outstation's DNP3 response,
 - The agents installed in this venv: they are installed on the platform by distribution name
   (`volttron-platform-driver`, `interoperability-service`, `interop-cm-resource-bridge`,
   `interop-cm-message-bus-adapter`, and `interop-cm-realtime-control` for the `rtc` mode), so `vctl install`
-  takes the environment's copy. The last four are not published.
+  takes the environment's copy, the code under test.
 - For the `rtc` mode, PyJulia, Julia (`JULIA`) and the CtrlEvalEngine (`CEE_APP_PATH`).
 - Poetry on the path: the platform records the environment in a poetry project on first start;
   `volttron_platform.py` leaves out the packages whose git and path sources cannot be locked together.

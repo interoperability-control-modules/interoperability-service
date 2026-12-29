@@ -832,8 +832,8 @@ managers after each module. `pytest -k telemetry-SunSpec-to-DNP3` selects a path
 on a real platform against independent external parties, one test per path and mode. It installs the agents by
 distribution name, so `vctl install` takes the copies installed in the test environment: this service, the Resource
 Bridge (`interop-cm-resource-bridge`), the Message Bus Adapter (`interop-cm-message-bus-adapter`) and, for the `rtc`
-mode, the RTC agent (`interop-cm-realtime-control`) are not published and must be installed there (editable
-checkouts will do). The environment variables it reads:
+mode, the RTC agent (`interop-cm-realtime-control`) must be installed there (editable checkouts will do), so the
+platform runs the code under test. The environment variables it reads:
 
 | Variable | What it names |
 |---|---|
