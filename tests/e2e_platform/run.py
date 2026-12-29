@@ -4,7 +4,8 @@ The platform (volttron-core, ZMQ bus, auth on) runs from this venv in a fresh VO
 the presentation service, the Resource Bridge and the Message Bus Adapter installed as agents and configured through the
 config store (``configs.py``). Around it, nothing of ours:
 
-* a SunSpec inverter and a Modbus master on uModbus (``protocol_proxy.protocol.modbus.testing``, the Modbus proxy's testing extra);
+* a SunSpec inverter and a Modbus master (``protocol_proxy.protocol.modbus.testing``, the Modbus proxy's testing extra),
+  pymodbus on the wire but with their own value encoding, not the proxy's;
 * the IEEE 1815.2 test tool's reference outstation and reference control station, Rust on the Step Function dnp3 crate
   (``protocol_proxy.protocol.dnp3.testing``);
 * the GridAPPS-D Go ``sep2server`` as the utility and the Go ``inverterclient`` as a DER client (``external/sep2.py``);
