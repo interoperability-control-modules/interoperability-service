@@ -15,7 +15,7 @@
         "VarMaxInjRtg": "transform[DGEN, AvarMaxRtg]()",
         "VarMaxIAbsRtg": "transform[DGEN, IvarMaxRtg]()",
         "WChaRteMaxRtg": "transform[DSTO, ChaWMaxRtg]()",
-        "VNomRtg": "transform[DECP, VRef]()",
+        "VNomRtg": "transform[DECP, VRtg]()",
         "VMaxRtg": "transform[DGEN, VMaxRtg]()",
         "VMinRtg": "transform[DGEN, VMinRtg]()",
         "ReactSusceptRtg": "transform[DGEN, SuscRtg]()",
@@ -28,8 +28,7 @@
         "IntIslandCat": "transform[DGEN, 'x-RegCap']()",
         "VarMaxAbsRtg": "transform[DGEN, IvarMaxRtg]()",
         "WChaRteMax": "transform[DSTO, ChaWMax]()",
-        "VAChaRteMax": "transform[DSTO, ChaVAMax]()",
-        "Vnom": "transform[DECP, VRef]()"
+        "VAChaRteMax": "transform[DSTO, ChaVAMax]()"
       },
       "1": {
         "Mn": "transform[LPHD, PhyNam, vendor]()",
@@ -49,9 +48,10 @@
         "VL3L1": "transform[MMXU, PPV, phsCA, mag]()",
         "VL3": "transform[MMXU, PhV, phsC, mag]()",
         "Hz": "transform[MMXU, Hz]()",
-        "St": "transform[DGEN, DEROpSt]()",
+        "St": "transform[DGEN, DEROpSt](map(1, 0, 2, 1, 3, 0, 4, 0, 5, 1, 6, 1, 7, 1, 8, 1, 9, 0, 10, 0, 11, 0))",
         "ConnSt": "transform[CSWI, Pos](equals(2), select(1, 0))",
-        "Alrm": "transform[CALH, GrAlm]()"
+        "Alrm": "transform[CALH, GrAlm]()",
+        "InvSt": "transform[DGEN, DEROpSt](map(1, 7, 2, 2, 3, 7, 4, 7, 5, 2, 6, 3, 7, 5, 8, 5, 9, 0, 10, 0, 11, 6))"
       },
       "713": {
         "SoC": "transform[DSTO, UseSocPct]()"
@@ -76,7 +76,7 @@
         "Crv[#]": {
           "#": "transform[DVVR](as_list())",
           "ActPt": "transform[#, VVArCrv, crvPts](count())",
-          "VRef": "transform[#, VRefSpt]()",
+          "VRef": "transform[#, VRefSpt](percent_of(target('sunspec', '702.VNom|702.VNomRtg', 'vnom')))",
           "VRefAutoEna": "transform[#, VRefAdjEna]()",
           "VRefAutoTms": "transform[#, VRefTmms]()",
           "RspTms": "transform[#, OplTmsMax]()",
@@ -174,11 +174,11 @@
       "711": {
         "Ctl[#]": {
           "#": "transform(as_list())",
-          "DbOf": "transform[DHFW, HzStr]()",
-          "DbUf": "transform[DLFW, HzStr]()",
-          "KOf": "transform[DHFW, WGra]()",
-          "Kuf": "transform[DLFW, WGra]()",
-          "RspTms": "transform[DHFW, OplTmsMax]()"
+          "DbOf": "transform[DHFW, HzStr](minus(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))))",
+          "DbUf": "transform[DLFW, HzStr](minus(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), negate())",
+          "KOf": "transform[DHFW, WGra](absolute(), from_percent_of(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), reciprocal())",
+          "RspTms": "transform[DHFW, OplTmsMax]()",
+          "KUf": "transform[DLFW, WGra](absolute(), from_percent_of(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), reciprocal())"
         }
       },
       "703": {

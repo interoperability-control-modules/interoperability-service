@@ -16,7 +16,7 @@
         "rtgMaxVarNeg": "transform[AI, 13]()",
         "rtgMaxChargeRateW": "transform[AI, 5]()",
         "rtgMaxChargeRateVA": "transform[AI, 15]()",
-        "rtgVNom": "transform[AI, 29]()",
+        "rtgVNom": null,
         "rtgMaxV": "transform[AI, 3]()",
         "rtgMinV": "transform[AI, 2]()",
         "rtgMaxA": "transform[AI, 19]()",
@@ -64,10 +64,11 @@
         "Hz": "transform[AI, 536]()"
       },
       "DERStatus": {
-        "operationalModeStatus": "transform[AI, 49]()",
+        "operationalModeStatus": "transform[AI, 49](map(1, 1, 2, 2, 3, 1, 4, 1, 5, 2, 6, 2, 7, 2, 8, 2, 9, 1, 10, 1, 11, 1))",
         "connectStatus": "transform[BI, 23](select(1, 0))",
         "alarmStatus": "transform[BI, 1]()",
-        "stateOfChargeStatus": "transform[AI, 48]()"
+        "stateOfChargeStatus": "transform[AI, 48]()",
+        "inverterStatus": "transform[AI, 49](map(1, 3, 2, 3, 3, 8, 4, 8, 5, 3, 6, 4, 7, 6, 8, 6, 9, 1, 10, 1, 11, 7))"
       },
       "DERControl": {
         "opModFixedPFInjectW": {
@@ -91,9 +92,9 @@
         "opModLFRTMustTrip": "transform[AI, 80]()",
         "opModFreqDroop": {
           "dBOF": "transform[AI, 121]()",
-          "dBUF": "transform[AI, 125]()",
-          "kOF": "transform[AI, 123]()",
-          "kUF": "transform[AI, 127]()",
+          "dBUF": "transform[AI, 125](negate())",
+          "kOF": "transform[AI, 123](absolute(), reciprocal())",
+          "kUF": "transform[AI, 127](absolute(), reciprocal())",
           "openLoopTms": "transform[AI, 131]()"
         },
         "opModEnergize": "transform[BI, 16]()",
@@ -101,7 +102,7 @@
       },
       "DERCurve": {
         "opModVoltVar": {
-          "vRef": "transform[AI, 29]()",
+          "vRef": "transform[AI, 29](add_reg('/AI.30'), percent_of(target('2030.5', 'DERSettings.setVNom|DERCapability.rtgVNom', 'vnom')))",
           "autonomousVRefEnable": "transform[BI, 93]()",
           "autonomousVRefTimeConstant": "transform[AI, 300]()",
           "CurveData[#]": {
@@ -272,9 +273,9 @@
         "opModLFRTMustTrip": "transform[AO, 29]()",
         "opModFreqDroop": {
           "dBOF": "transform[AO, 62]()",
-          "dBUF": "transform[AO, 66]()",
-          "kOF": "transform[AO, 64]()",
-          "kUF": "transform[AO, 68]()",
+          "dBUF": "transform[AO, 66](negate())",
+          "kOF": "transform[AO, 64](absolute(), reciprocal())",
+          "kUF": "transform[AO, 68](absolute(), reciprocal())",
           "openLoopTms": "transform[AO, 72]()"
         },
         "opModEnergize": "transform[BO, 3]()",
@@ -282,7 +283,7 @@
       },
       "DERCurve": {
         "opModVoltVar": {
-          "vRef": "transform[AO, 0]()",
+          "vRef": "transform[AO, 0](add_reg('/AO.1'), percent_of(target('2030.5', 'DERSettings.setVNom|DERCapability.rtgVNom', 'vnom')))",
           "autonomousVRefEnable": "transform[BO, 41]()",
           "autonomousVRefTimeConstant": "transform[AO, 220]()",
           "CurveData[#]": {

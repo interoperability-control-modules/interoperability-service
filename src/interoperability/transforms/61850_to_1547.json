@@ -16,7 +16,7 @@
         "Reactive Power (Max Absorbed)": "transform[DGEN, IvarMaxRtg]()",
         "Active Power (Max Charge)": "transform[DSTO, ChaWMaxRtg]()",
         "Apparent Power (Max Charge)": "transform[DSTO, ChaVAMaxRtg]()",
-        "Voltage AC (nominal)": "transform[DECP, VRef]()",
+        "Voltage AC (nominal)": "transform[DECP, VRtg]()",
         "Voltage AC (max)": "transform[DGEN, VMaxRtg]()",
         "Voltage AC (min)": "transform[DGEN, VMinRtg]()",
         "Supported Control Mode Functions": null,
@@ -55,7 +55,7 @@
         "Voltage Average Line-Line": "transform[MMXU, PPV](mean(phsAB.mag, phsBC.mag, phsCA.mag))",
         "Voltage Average Line-Neutral": "transform[MMXU, PhV](mean(phsA.mag, phsB.mag, phsC.mag))",
         "Frequency": "transform[MMXU, Hz]()",
-        "Operation State": "transform[DGEN, DEROpSt]()",
+        "Operation State": "transform[DGEN, DEROpSt](map(1, 0, 2, 1, 3, 0, 4, 0, 5, 1, 6, 1, 7, 1, 8, 1, 9, 0, 10, 0, 11, 0))",
         "Connection Status": "transform[CSWI, Pos](equals(2))",
         "Alarm Status": "transform[CALH, GrAlm]()",
         "Operation SoC": "transform[DSTO, UseSocPct]()"
@@ -99,10 +99,10 @@
         "LF Trip Curve Points": "transform[PTUF1, StrVal]()"
       },
       "Frequency-Watt": {
-        "dbof": "transform[DHFW, HzStr]()",
-        "dbuf": "transform[DLFW, HzStr]()",
-        "kof": "transform[DHFW, WGra]()",
-        "kuf": "transform[DLFW, WGra]()",
+        "dbof": "transform[DHFW, HzStr](minus(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))))",
+        "dbuf": "transform[DLFW, HzStr](minus(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), negate())",
+        "kof": "transform[DHFW, WGra](from_percent_of(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), reciprocal())",
+        "kuf": "transform[DLFW, WGra](from_percent_of(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), reciprocal())",
         "Open Loop Response Time": "transform[DHFW, OplTmsMax]()"
       },
       "Enter Service": {

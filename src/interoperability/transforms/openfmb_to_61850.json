@@ -44,7 +44,7 @@
         }
       },
       "DECP": {
-        "VRef": "transform[essCapability, essCapabilityRatings, sourceCapabilityRatings, VNomRtg, setMag]()"
+        "VRtg": "transform[essCapability, essCapabilityRatings, sourceCapabilityRatings, VNomRtg, setMag]()"
       },
       "DSTO": {
         "UseSocPct": "transform[essStatus, essStatusZBAT, Soc, mag]()",
@@ -140,14 +140,14 @@
             }
           },
           "DHFW": {
-            "HzStr": "transform[#, control, hzWOperation, overHzWPt, deadbandHzVal]()",
-            "WGra": "transform[#, control, hzWOperation, overHzWPt, slopeVal]()",
+            "HzStr": "transform[#, control, hzWOperation, overHzWPt, deadbandHzVal](plus(param('nominal_frequency')))",
+            "WGra": "transform[#, control, hzWOperation, overHzWPt, slopeVal](absolute(), reciprocal(), percent_of(param('nominal_frequency')))",
             "Mod": "transform[#, control, hzWOperation, overHzWParameter, modEna]()",
             "OplTmsMax": "transform[#, control, hzWOperation, overHzWParameter, OplTmmsMax](from_clearing_time())"
           },
           "DLFW": {
-            "HzStr": "transform[#, control, hzWOperation, underHzWPt, deadbandHzVal]()",
-            "WGra": "transform[#, control, hzWOperation, underHzWPt, slopeVal]()",
+            "HzStr": "transform[#, control, hzWOperation, underHzWPt, deadbandHzVal](negate(), plus(param('nominal_frequency')))",
+            "WGra": "transform[#, control, hzWOperation, underHzWPt, slopeVal](absolute(), reciprocal(), percent_of(param('nominal_frequency')))",
             "Mod": "transform[#, control, hzWOperation, underHzWParameter, modEna]()",
             "OplTmsMax": "transform[#, control, hzWOperation, underHzWParameter, OplTmmsMax](from_clearing_time())"
           },
@@ -263,14 +263,14 @@
         }
       },
       "DHFW": {
-        "HzStr": "transform[essControl, essControlFSCC, essControlScheduleFSCH, ValDCSG, crvPts](immediate('control', 'hzWOperation', 'overHzWPt', 'deadbandHzVal'))",
-        "WGra": "transform[essControl, essControlFSCC, essControlScheduleFSCH, ValDCSG, crvPts](immediate('control', 'hzWOperation', 'overHzWPt', 'slopeVal'))",
+        "HzStr": "transform[essControl, essControlFSCC, essControlScheduleFSCH, ValDCSG, crvPts](immediate('control', 'hzWOperation', 'overHzWPt', 'deadbandHzVal'), plus(param('nominal_frequency')))",
+        "WGra": "transform[essControl, essControlFSCC, essControlScheduleFSCH, ValDCSG, crvPts](immediate('control', 'hzWOperation', 'overHzWPt', 'slopeVal'), absolute(), reciprocal(), percent_of(param('nominal_frequency')))",
         "Mod": "transform[essControl, essControlFSCC, essControlScheduleFSCH, ValDCSG, crvPts](immediate('control', 'hzWOperation', 'overHzWParameter', 'modEna'))",
         "OplTmsMax": "transform[essControl, essControlFSCC, essControlScheduleFSCH, ValDCSG, crvPts](immediate('control', 'hzWOperation', 'overHzWParameter', 'OplTmmsMax'), from_clearing_time())"
       },
       "DLFW": {
-        "HzStr": "transform[essControl, essControlFSCC, essControlScheduleFSCH, ValDCSG, crvPts](immediate('control', 'hzWOperation', 'underHzWPt', 'deadbandHzVal'))",
-        "WGra": "transform[essControl, essControlFSCC, essControlScheduleFSCH, ValDCSG, crvPts](immediate('control', 'hzWOperation', 'underHzWPt', 'slopeVal'))",
+        "HzStr": "transform[essControl, essControlFSCC, essControlScheduleFSCH, ValDCSG, crvPts](immediate('control', 'hzWOperation', 'underHzWPt', 'deadbandHzVal'), negate(), plus(param('nominal_frequency')))",
+        "WGra": "transform[essControl, essControlFSCC, essControlScheduleFSCH, ValDCSG, crvPts](immediate('control', 'hzWOperation', 'underHzWPt', 'slopeVal'), absolute(), reciprocal(), percent_of(param('nominal_frequency')))",
         "Mod": "transform[essControl, essControlFSCC, essControlScheduleFSCH, ValDCSG, crvPts](immediate('control', 'hzWOperation', 'underHzWParameter', 'modEna'))",
         "OplTmsMax": "transform[essControl, essControlFSCC, essControlScheduleFSCH, ValDCSG, crvPts](immediate('control', 'hzWOperation', 'underHzWParameter', 'OplTmmsMax'), from_clearing_time())"
       },
@@ -392,10 +392,10 @@
         }
       },
       "DECP": {
-        "VRef": "transform[solarCapability, solarCapabilityRatings, sourceCapabilityRatings, VNomRtg, setMag]()"
+        "VRtg": "transform[solarCapability, solarCapabilityRatings, sourceCapabilityRatings, VNomRtg, setMag]()"
       },
       "DGEN": {
-        "DEROpSt": "transform[solarStatus, solarStatusZGEN, solarEventAndStatusZGEN, OperatingState, value]()",
+        "DEROpSt": "transform[solarStatus, solarStatusZGEN, solarEventAndStatusZGEN, OperatingState, value](map('OperatingStateKind_disconnected_and_standby', 1, 'OperatingStateKind_disconnected_and_available', 3, 'OperatingStateKind_disconnected_and_authorized', 4, 'OperatingStateKind_starting_and_synchronizing', 5, 'OperatingStateKind_connected_and_idle', 6, 'OperatingStateKind_connected_and_generating', 6, 'OperatingStateKind_connected_and_consuming', 6, 'OperatingStateKind_stopping', 8, 'OperatingStateKind_disconnected_and_blocked', 9, 'OperatingStateKind_disconnected_and_in_maintenance', 10, 'OperatingStateKind_failed', 11))",
         "GnOpSt": "transform[solarStatus, solarStatusZGEN, solarEventAndStatusZGEN, GridConnectionState, value]()",
         "GnSynSt": "transform[solarStatus, solarStatusZGEN, solarEventAndStatusZGEN, GnSynSt, stVal]()",
         "x-EmgStop": "transform[solarStatus, solarStatusZGEN, solarEventAndStatusZGEN, EmgStop, stVal]()",
@@ -476,14 +476,14 @@
             }
           },
           "DHFW": {
-            "HzStr": "transform[#, control, hzWOperation, overHzWPt, deadbandHzVal]()",
-            "WGra": "transform[#, control, hzWOperation, overHzWPt, slopeVal]()",
+            "HzStr": "transform[#, control, hzWOperation, overHzWPt, deadbandHzVal](plus(param('nominal_frequency')))",
+            "WGra": "transform[#, control, hzWOperation, overHzWPt, slopeVal](absolute(), reciprocal(), percent_of(param('nominal_frequency')))",
             "Mod": "transform[#, control, hzWOperation, overHzWParameter, modEna]()",
             "OplTmsMax": "transform[#, control, hzWOperation, overHzWParameter, OplTmmsMax](from_clearing_time())"
           },
           "DLFW": {
-            "HzStr": "transform[#, control, hzWOperation, underHzWPt, deadbandHzVal]()",
-            "WGra": "transform[#, control, hzWOperation, underHzWPt, slopeVal]()",
+            "HzStr": "transform[#, control, hzWOperation, underHzWPt, deadbandHzVal](negate(), plus(param('nominal_frequency')))",
+            "WGra": "transform[#, control, hzWOperation, underHzWPt, slopeVal](absolute(), reciprocal(), percent_of(param('nominal_frequency')))",
             "Mod": "transform[#, control, hzWOperation, underHzWParameter, modEna]()",
             "OplTmsMax": "transform[#, control, hzWOperation, underHzWParameter, OplTmmsMax](from_clearing_time())"
           },
@@ -599,14 +599,14 @@
         }
       },
       "DHFW": {
-        "HzStr": "transform[solarControl, solarControlFSCC, SolarControlScheduleFSCH, ValDCSG, crvPts](immediate('control', 'hzWOperation', 'overHzWPt', 'deadbandHzVal'))",
-        "WGra": "transform[solarControl, solarControlFSCC, SolarControlScheduleFSCH, ValDCSG, crvPts](immediate('control', 'hzWOperation', 'overHzWPt', 'slopeVal'))",
+        "HzStr": "transform[solarControl, solarControlFSCC, SolarControlScheduleFSCH, ValDCSG, crvPts](immediate('control', 'hzWOperation', 'overHzWPt', 'deadbandHzVal'), plus(param('nominal_frequency')))",
+        "WGra": "transform[solarControl, solarControlFSCC, SolarControlScheduleFSCH, ValDCSG, crvPts](immediate('control', 'hzWOperation', 'overHzWPt', 'slopeVal'), absolute(), reciprocal(), percent_of(param('nominal_frequency')))",
         "Mod": "transform[solarControl, solarControlFSCC, SolarControlScheduleFSCH, ValDCSG, crvPts](immediate('control', 'hzWOperation', 'overHzWParameter', 'modEna'))",
         "OplTmsMax": "transform[solarControl, solarControlFSCC, SolarControlScheduleFSCH, ValDCSG, crvPts](immediate('control', 'hzWOperation', 'overHzWParameter', 'OplTmmsMax'), from_clearing_time())"
       },
       "DLFW": {
-        "HzStr": "transform[solarControl, solarControlFSCC, SolarControlScheduleFSCH, ValDCSG, crvPts](immediate('control', 'hzWOperation', 'underHzWPt', 'deadbandHzVal'))",
-        "WGra": "transform[solarControl, solarControlFSCC, SolarControlScheduleFSCH, ValDCSG, crvPts](immediate('control', 'hzWOperation', 'underHzWPt', 'slopeVal'))",
+        "HzStr": "transform[solarControl, solarControlFSCC, SolarControlScheduleFSCH, ValDCSG, crvPts](immediate('control', 'hzWOperation', 'underHzWPt', 'deadbandHzVal'), negate(), plus(param('nominal_frequency')))",
+        "WGra": "transform[solarControl, solarControlFSCC, SolarControlScheduleFSCH, ValDCSG, crvPts](immediate('control', 'hzWOperation', 'underHzWPt', 'slopeVal'), absolute(), reciprocal(), percent_of(param('nominal_frequency')))",
         "Mod": "transform[solarControl, solarControlFSCC, SolarControlScheduleFSCH, ValDCSG, crvPts](immediate('control', 'hzWOperation', 'underHzWParameter', 'modEna'))",
         "OplTmsMax": "transform[solarControl, solarControlFSCC, SolarControlScheduleFSCH, ValDCSG, crvPts](immediate('control', 'hzWOperation', 'underHzWParameter', 'OplTmmsMax'), from_clearing_time())"
       },

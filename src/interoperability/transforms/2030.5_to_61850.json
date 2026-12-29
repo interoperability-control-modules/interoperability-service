@@ -23,7 +23,7 @@
         "x-RegCap": null,
         "VMax": "transform[DERSettings, setMaxV]()",
         "VMin": "transform[DERSettings, setMinV]()",
-        "DEROpSt": "transform[DERStatus, operationalModeStatus]()"
+        "DEROpSt": "transform[DERStatus, inverterStatus](map(2, 3, 3, 2, 4, 6, 5, 6, 6, 8, 7, 11, 8, 3))"
       },
       "DSTO": {
         "ChaWMaxRtg": "transform[DERCapability, rtgMaxChargeRateW]()",
@@ -34,7 +34,8 @@
         "UseSocPct": "transform[DERStatus, stateOfChargeStatus]()"
       },
       "DECP": {
-        "VRef": "transform[DERCapability, rtgVNom]()"
+        "VRef": "transform[DERSettings, setVRef]()",
+        "VRtg": "transform[DERCapability, rtgVNom]()"
       },
       "DVVR": {
         "VRefOfs": "transform[DERSettings, setVRefOfs]()",
@@ -176,14 +177,14 @@
       },
       "DHFW": {
         "Mod": null,
-        "HzStr": "transform[DERControl, opModFreqDroop, dBOF]()",
-        "WGra": "transform[DERControl, opModFreqDroop, kOF]()",
+        "HzStr": "transform[DERControl, opModFreqDroop, dBOF](plus(param('nominal_frequency')))",
+        "WGra": "transform[DERControl, opModFreqDroop, kOF](absolute(), reciprocal(), percent_of(param('nominal_frequency')))",
         "OplTmsMax": "transform[DERControl, opModFreqDroop, openLoopTms]()"
       },
       "DLFW": {
         "Mod": null,
-        "HzStr": "transform[DERControl, opModFreqDroop, dBUF]()",
-        "WGra": "transform[DERControl, opModFreqDroop, kUF]()",
+        "HzStr": "transform[DERControl, opModFreqDroop, dBUF](negate(), plus(param('nominal_frequency')))",
+        "WGra": "transform[DERControl, opModFreqDroop, kUF](absolute(), reciprocal(), percent_of(param('nominal_frequency')))",
         "OplTmsMax": "transform[DERControl, opModFreqDroop, openLoopTms]()"
       },
       "DCTE": {
@@ -305,13 +306,13 @@
             }
           },
           "DHFW": {
-            "HzStr": "transform[#, DERControl, opModFreqDroop, dBOF]()",
-            "WGra": "transform[#, DERControl, opModFreqDroop, kOF]()",
+            "HzStr": "transform[#, DERControl, opModFreqDroop, dBOF](plus(param('nominal_frequency')))",
+            "WGra": "transform[#, DERControl, opModFreqDroop, kOF](absolute(), reciprocal(), percent_of(param('nominal_frequency')))",
             "OplTmsMax": "transform[#, DERControl, opModFreqDroop, openLoopTms]()"
           },
           "DLFW": {
-            "HzStr": "transform[#, DERControl, opModFreqDroop, dBUF]()",
-            "WGra": "transform[#, DERControl, opModFreqDroop, kUF]()",
+            "HzStr": "transform[#, DERControl, opModFreqDroop, dBUF](negate(), plus(param('nominal_frequency')))",
+            "WGra": "transform[#, DERControl, opModFreqDroop, kUF](absolute(), reciprocal(), percent_of(param('nominal_frequency')))",
             "OplTmsMax": "transform[#, DERControl, opModFreqDroop, openLoopTms]()"
           },
           "DCTE": {

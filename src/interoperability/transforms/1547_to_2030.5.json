@@ -64,7 +64,7 @@
         "Hz": "transform[Monitoring, Frequency]()"
       },
       "DERStatus": {
-        "operationalModeStatus": "transform[Monitoring, 'Operation State']()",
+        "operationalModeStatus": "transform[Monitoring, 'Operation State'](map(0, 1, 1, 2))",
         "connectStatus": "transform[Monitoring, 'Connection Status'](select(1, 0))",
         "alarmStatus": "transform[Monitoring, 'Alarm Status']()",
         "stateOfChargeStatus": "transform[Monitoring, 'Operation SoC']()"

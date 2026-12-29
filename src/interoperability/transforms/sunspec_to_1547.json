@@ -67,7 +67,7 @@
       },
       "Volt-VAR": {
         "Enable": "transform[705, Ena]()",
-        "Vref": "transform[705, Crv, 0, VRef]()",
+        "Vref": "transform[705, Crv, 0, VRef](scale(0.01))",
         "Autonomous Vref Adjustment enable": "transform[705, Crv, 0, VRefAutoEna]()",
         "Vref Adjustment Time Constant": "transform[705, Crv, 0, VRefAutoTms]()",
         "V/Q Curve Points": "transform[705, Crv, 0, Pt](take('705.Crv.0.ActPt'))",

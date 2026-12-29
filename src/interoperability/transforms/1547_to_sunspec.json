@@ -90,7 +90,7 @@
         "Ena": "transform['Volt-VAR', Enable]()",
         "Crv[#]": {
           "#": "transform(as_list())",
-          "VRef": "transform['Volt-VAR', Vref]()",
+          "VRef": "transform['Volt-VAR', Vref](scale(100))",
           "VRefAutoEna": "transform['Volt-VAR', 'Autonomous Vref Adjustment enable']()",
           "VRefAutoTms": "transform['Volt-VAR', 'Vref Adjustment Time Constant']()",
           "RspTms": "transform['Volt-VAR', 'Open Loop Response Time']()",
