@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-import interoperability.agent as agent_module
+import presentation_service.agent as agent_module
 from icm.transforms.parser import TransformParser
-from interoperability.testing.naming import SUNSPEC_CASE
+from presentation_service.testing.naming import SUNSPEC_CASE
 
 CASE = SUNSPEC_CASE / 'presentation_config.json'
 
@@ -20,7 +20,7 @@ def service(monkeypatch):
 
     monkeypatch.setattr(agent_module.Agent, '__init__', lambda self, **kwargs: setattr(self, 'vip', type('V', (), {'config': FakeConfig()})()))
     service = agent_module.PresentationService()
-    package_root = resources.files('interoperability')
+    package_root = resources.files('presentation_service')
     case = json.loads(CASE.read_text())
     service.configure_main(None, 'NEW', {
         'formats': {**service._load_bundled_formats(package_root.joinpath('formats')), **case['formats']},
@@ -118,7 +118,7 @@ def test_resolve_alias_edition_reaches_the_codec_block(monkeypatch):
 
     monkeypatch.setattr(agent_module.Agent, '__init__', lambda self, **kwargs: setattr(self, 'vip', type('V', (), {'config': FakeConfig()})()))
     svc = agent_module.PresentationService()
-    package_root = resources.files('interoperability')
+    package_root = resources.files('presentation_service')
     case = json.loads(CASE.read_text())
     alias = next(m for m in case['mappings'] if m['resource']['data_format'] == 'openfmb.solar.reading')
     alias['resource']['edition'] = '2.1'                       # the participant on this topic speaks OpenFMB 2.1

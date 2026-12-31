@@ -163,7 +163,7 @@ Each entry in `formats` is keyed by format name:
 |----------|-----------------|-----------------------------------------------------------------------------------------------|
 | `hub`    | boolean         | Whether transform chains may pass through this format. The bundled standard formats are hubs; anything else, such as a device's own point list, is a leaf by default and only ever starts or ends a chain. |
 | `fields` | list of strings | The fields the format can carry, as dotted paths with `*` for repeating groups. Used to measure how much of the format a transform covers when no model package describes it (a platform driver's registry configuration is a natural source). |
-| `proto`  | string          | The fully qualified protobuf message a resource in this format is encoded as when an alias asks for `"encoding": "protobuf"`, e.g. `essmodule.ESSReadingProfile`. Declared for the bundled `openfmb.<device>.<profile>` formats in `src/interoperability/formats/openfmb.json`. |
+| `proto`  | string          | The fully qualified protobuf message a resource in this format is encoded as when an alias asks for `"encoding": "protobuf"`, e.g. `essmodule.ESSReadingProfile`. Declared for the bundled `openfmb.<device>.<profile>` formats in `src/presentation_service/formats/openfmb.json`. |
 
 Other keys of a format declaration (`scaling`, written by the discovery tooling) are kept and
 returned by the registry's `format_spec`, but the service does not act on them.
@@ -278,7 +278,7 @@ Applied to `{"foo": [5, 6], "bar": 4}` this yields `{"foo": 37, "bar": 98}`.
 This reads a 61850 style nested message, copies `TotW` straight through, and averages the
 three phase magnitudes under `PNV`, skipping any that are missing or `None`.
 
-Functions available in `src/interoperability/transforms/__init__.py`:
+Functions available in `src/presentation_service/transforms/__init__.py`:
 
 | Function                          | Effect                                                                                       |
 |-----------------------------------|----------------------------------------------------------------------------------------------|
@@ -353,7 +353,7 @@ These carry nothing from the source, so they weigh nothing in the field map (lik
 
 ## Bundled transforms
 
-Transform definitions shipped with the package live in `src/interoperability/transforms/`.
+Transform definitions shipped with the package live in `src/presentation_service/transforms/`.
 The format names they use are:
 
 | Format name       | Meaning                                                           |
@@ -412,7 +412,7 @@ Conventions the 2030.5, 1547 and SunSpec to 1815.2 files rely on, beyond those o
   reaches `openfmb_to_61850.json`. A device publishes through
   `device -> sunspec -> 61850 -> openfmb.solar -> openfmb.solar.reading`, four transforms, which is
   the registry's hop limit. The formats are declared, with their protobuf message names, in
-  `src/interoperability/formats/openfmb.json`, loaded as configuration defaults like the transforms.
+  `src/presentation_service/formats/openfmb.json`, loaded as configuration defaults like the transforms.
 * Schedules carry every planned control, not a decision about which one is current. In `2030.5`
   a scheduled control is an entry of `DERControlList`, a list whose entries each hold an
   `interval` (`start`, `duration` in seconds) plus the same `DERControl` and `DERCurve` groups
@@ -463,7 +463,7 @@ flat point list is a format of its own: a leaf in the transform graph that maps 
 others through it. Every generated device-to-protocol pattern begins with the stage input
 `"#": "transform(device_values())"`, so the same pattern reads either the wrapped or the bare message. When the device speaks SunSpec and its registry names each point after the SunSpec path it
 holds (`701_W`, `704_PFWInj_PF`, `705_Crv1_ActPt`, `705_Crv1_Pt3_Var`, `708_Crv1_MustTrip_Pt1_V`, with
-a 1-based index on repeating groups), `interoperability.discovery.device_formats` derives everything from the
+a 1-based index on repeating groups), `presentation_service.discovery.device_formats` derives everything from the
 names alone, validated against the SunSpec model classes:
 
 * `sunspec_point_path('705_Crv1_Pt3_Var')` gives `('705', 'Crv', 0, 'Pt', 2, 'Var')`.
@@ -493,15 +493,15 @@ scaling happens is a build-time choice, `scaling`, that fixes the registry and t
 `infer_scaling(rows)` tells the two apart for an existing registry. Whichever side scales, the SunSpec
 message that comes out is the same; the integration test asserts it.
 
-**Discovery.** `interoperability.discovery.sunspec` (extra `discovery`, which installs pysunspec2) scans
+**Discovery.** `presentation_service.discovery.sunspec` (extra `discovery`, which installs pysunspec2) scans
 a device over Modbus TCP or RTU, or reads a pysunspec2 JSON device description offline, and writes the
 whole configuration set: a registry for the `modbus` driver with absolute addresses and register types,
 a registry for the `fake` driver with the discovered values as starting values, the device configs for
 both, the presentation service configuration and a `vctl` script:
 
 ```shell
-PYTHONPATH=src python -m interoperability.discovery.sunspec --host 10.0.0.21 --unit 1 --scaling driver --out build/
-PYTHONPATH=src python -m interoperability.discovery.sunspec --file device.json --out build/   # offline
+PYTHONPATH=src python -m presentation_service.discovery.sunspec --host 10.0.0.21 --unit 1 --scaling driver --out build/
+PYTHONPATH=src python -m presentation_service.discovery.sunspec --file device.json --out build/   # offline
 ```
 
 `tests/integration/fake_sunspec/` is the worked case: `device_1547.json` (pysunspec2's 1547 test device,
@@ -521,14 +521,14 @@ device discovery: `service` applies them on the device edge, `driver` (the defau
 the registry's `Scaling` column, which the DNP3 proxy applies in both directions and in both roles (multiplexed
 curve and schedule buffers included); an offset goes in the `Transform` column (`add(...)`). The multiplier is
 never in both columns, since the proxy and the driver framework would each apply it. DNP3 has no
-self-description: `interoperability.discovery.dnp3` takes the point set from a test-tool profile file
+self-description: `presentation_service.discovery.dnp3` takes the point set from a test-tool profile file
 (`--profile mandatory_1547.json`) or from any index listing such as an integrity poll, and writes the
 same configuration set as the SunSpec tool. `tests/integration/fake_dnp3/` is the worked case, with
 `tests/test_integration_fake_dnp3.py` covering reads to `sunspec`, `2030.5` and `61850` and writes back
 through the edit window in both modes.
 
 **IEEE 2030.5.** There is no register device to discover: the VOLTTRON 2030.5 agent mirrors a driver
-device to a 2030.5 server through a point map of `Object::property` rows. `interoperability.discovery.point_maps`
+device to a 2030.5 server through a point map of `Object::property` rows. `presentation_service.discovery.point_maps`
 generates that map for any device format that reaches `2030.5`, from the composed field map of the
 chosen chain; curve points and meter readings, which the agent configures elsewhere, are listed in the
 notes. Messages from a 2030.5 source are already in the service's `2030.5` format and need no device
@@ -580,7 +580,7 @@ RPC methods exported by the service:
 | `compile_pattern(pattern, input_format=None)` | dict | Compile a transform pattern without registering it: its mappings, unmapped targets, unknown functions and warnings. |
 | `preview(input_format, output_format, message, fields=None)` | dict | Run the chain the service would pick over one message, without writing or publishing anything. |
 | `check_references()` | dict | Alias reference cycles and dangling aliases. |
-| `discover(protocol, options=None)` | dict | Run a discovery generator (`sunspec`, `dnp3`, `ieee2030_5`) and return the entries a device needs, for review and storage by the caller: registry rows, device entry, and the configuration fragment (format, transforms, resource). `role: 'server'` describes a device the platform serves; for DNP3, `compose` builds its point set from the IEEE 1815.2 standard (see `interoperability.discovery.dnp3_builder`). |
+| `discover(protocol, options=None)` | dict | Run a discovery generator (`sunspec`, `dnp3`, `ieee2030_5`) and return the entries a device needs, for review and storage by the caller: registry rows, device entry, and the configuration fragment (format, transforms, resource). `role: 'server'` describes a device the platform serves; for DNP3, `compose` builds its point set from the IEEE 1815.2 standard (see `presentation_service.discovery.dnp3_builder`). |
 | `dnp3_functions()` | dict | The IEEE 1815.2 function groups a served outstation is composed from, with the size of each conformance core. |
 | `driver_health(topic=None, regex=None, driver_identity='platform.driver')`, `driver_status(...)` | dict | The platform driver's `health()` and `status()` reports, relayed for clients that reach agents through the web service, whose RPC proxy never forwards to the driver itself. |
 | `score_transform(input_format, output_format, fields=None)` | dict | The chain `lookup_transform` would choose, as `path` (the formats passed through) and `retention`, the fraction of source fields that reach the end, scored over `fields` if given. |
@@ -650,7 +650,7 @@ interoperability_service/
   pyproject.toml                  Poetry package metadata (name: interop-cm-presentation-service)
   setup.py                        Legacy VOLTTRON agent packaging shim
   sample_config.json              Skeleton of the config store entry
-  src/interoperability/
+  src/presentation_service/
     agent.py                      PresentationService agent, RPC and pubsub endpoints
     mapping_engine.py             UAI tree, resource nodes, resolution and alias following
     resource.py                   Resource pydantic models, the ResourceData client helper and ResourceWriter
@@ -792,24 +792,24 @@ driver stack, the DNP3 proxy, dnp3py, the bus adapter and protobuf importable, a
 an environment with the whole driver stack installed has all of them. `tests/test_e2e_telemetry_to_2030_5.py`
 does the same for SunSpec and DNP3 telemetry into the GridAPPS-D Go 2030.5 server (Docker).
 
-### The matrix: `interoperability.testing`
+### The matrix: `presentation_service.testing`
 
 `tests/test_e2e_matrix.py` runs telemetry and control between every ordered pair of SunSpec, DNP3, IEEE 2030.5
 and OpenFMB in process, one test per path. The matrix itself is part of the package, so that the agents that take
-part in it run the same paths: `interoperability.testing` (install the `e2e` extra) holds the names and the bundled
+part in it run the same paths: `presentation_service.testing` (install the `e2e` extra) holds the names and the bundled
 service-scaling cases (package data), the stimulus, the protocol parties (the Modbus, DNP3 and 2030.5 interfaces in
 both roles through real proxies), stand-ins for the OpenFMB broker and the VOLTTRON bus, the service in-process, the
 writers (`DirectWriter`, and `AdapterWriter` through a Resource Bridge), the RTC agent and Message Bus Adapter
-parties, and `Matrix.run_path` / `run_round`, which return results. `interoperability.testing.plugin` is an opt-in
+parties, and `Matrix.run_path` / `run_round`, which return results. `presentation_service.testing.plugin` is an opt-in
 pytest plugin (not an entry point, since it gevent-patches the session and pulls in the driver stack):
 
 ```python
 # conftest.py
-pytest_plugins = ["interoperability.testing.plugin"]
+pytest_plugins = ["presentation_service.testing.plugin"]
 
 # test_e2e_matrix.py
 import pytest
-from interoperability.testing.paths import MatrixOptions, matrix_paths
+from presentation_service.testing.paths import MatrixOptions, matrix_paths
 
 @pytest.fixture(scope="module")
 def matrix_options():

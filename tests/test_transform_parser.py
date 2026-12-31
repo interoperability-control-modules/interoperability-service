@@ -7,7 +7,7 @@ from importlib import resources
 import pytest
 
 from icm.transforms.parser import TransformParser
-from interoperability.transform_registry import TransformNotFoundError, TransformRegistry
+from presentation_service.transform_registry import TransformNotFoundError, TransformRegistry
 
 
 @pytest.fixture
@@ -24,7 +24,7 @@ def test_bundled_transform_runs_on_partial_message(parser):
 
 
 def _bundled_transform_files():
-    tdir = resources.files('interoperability').joinpath('transforms')
+    tdir = resources.files('presentation_service').joinpath('transforms')
     return sorted((f for f in tdir.iterdir() if f.is_file() and f.name.endswith('.json')),
                   key=lambda f: f.name)
 
@@ -83,7 +83,7 @@ def test_registry_keeps_existing_transform_unless_told_to_update(caplog):
     first, second = {'y': 'transform[x]()'}, {'y': 'transform[x](add(1))'}
     assert registry.register('a', 'b', first) is True
     assert registry.register('a', 'b', first) is False           # same pattern again: silent no-op
-    with caplog.at_level(logging.WARNING, logger='interoperability.transform_registry'):
+    with caplog.at_level(logging.WARNING, logger='presentation_service.transform_registry'):
         assert registry.register('a', 'b', second) is False
     assert 'already registered; keeping it' in caplog.text
     assert registry.lookup('a', 'b') == [first]
@@ -95,7 +95,7 @@ def test_update_registry_replaces_earlier_configuration_but_reports_duplicates_w
     registry = TransformRegistry(hubs={'a', 'b', 'c'})
     v1, v2, v3, v4 = ({'v': f'transform[{src}]()'} for src in 'wxyz')
     assert registry.update_registry([{'input_format': 'a', 'output_format': 'b', 'pattern': v1}]) == 1
-    with caplog.at_level(logging.WARNING, logger='interoperability.transform_registry'):
+    with caplog.at_level(logging.WARNING, logger='presentation_service.transform_registry'):
         changed = registry.update_registry([
             {'input_format': 'a', 'output_format': 'b', 'pattern': v2},   # reload: replaces v1
             {'input_format': 'a', 'output_format': 'b', 'pattern': v3},   # duplicate within the config
@@ -108,8 +108,8 @@ def test_update_registry_replaces_earlier_configuration_but_reports_duplicates_w
 
 def test_agent_loads_bundled_definitions(tmp_path):
     pytest.importorskip('volttron')
-    from interoperability.agent import PresentationService
-    root = resources.files('interoperability')
+    from presentation_service.agent import PresentationService
+    root = resources.files('presentation_service')
     transforms = PresentationService._load_bundled_definitions(root.joinpath('transforms'))
     pairs = {(d['input_format'], d['output_format']) for d in transforms}
     assert ('61850', 'sunspec') in pairs and ('1815.2.inputs', '61850') in pairs
@@ -269,7 +269,7 @@ def test_bundled_openfmb_profile_formats_add_headers_and_split_profiles():
     """openfmb.<device>.<profile> formats: one profile with its header, as an adapter publishes it on one topic."""
     from icm.models.openfmb import PROFILES
     from icm.models.openfmb.generate_samples import example_profiles
-    from interoperability.transform_registry import MAX_HOPS
+    from presentation_service.transform_registry import MAX_HOPS
     registry = TransformRegistry()
     registry.update_registry([d for f in _bundled_transform_files() for d in json.loads(f.read_text())])
     examples = example_profiles()

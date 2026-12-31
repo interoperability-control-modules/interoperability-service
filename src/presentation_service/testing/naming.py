@@ -1,4 +1,4 @@
-"""Names every matrix shares (in process, ``interoperability.testing.matrix``, and on a real platform, the service's
+"""Names every matrix shares (in process, ``presentation_service.testing.matrix``, and on a real platform, the service's
 ``tests/e2e_platform``): the protocols and their formats, the OpenFMB families and mRIDs, the bundled cases, and how a
 party's UAI, device topic and bridge are named. One copy, so the matrices cannot drift apart."""
 import csv

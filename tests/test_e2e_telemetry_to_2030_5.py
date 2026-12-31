@@ -41,8 +41,8 @@ from protocol_proxy.protocol.ieee2030_5.models import sep                       
 from protocol_proxy.protocol.ieee2030_5.transport import Sep2Http                                   # noqa: E402
 
 from icm.transforms.parser import TransformParser                                                   # noqa: E402
-from interoperability.discovery import ieee2030_5 as mirror_gen                                     # noqa: E402
-from interoperability.testing.naming import DNP3_CASE, SUNSPEC_CASE, rows_of                        # noqa: E402
+from presentation_service.discovery import ieee2030_5 as mirror_gen                                     # noqa: E402
+from presentation_service.testing.naming import DNP3_CASE, SUNSPEC_CASE, rows_of                        # noqa: E402
 
 OUTSTATION = Path(__file__).with_name('dnp3_outstation_sim.py')
 DNP3_TOPIC, SEP2_TOPIC = 'devices/site1/feeder1/der', 'devices/site1/feeder1/der_sep2'

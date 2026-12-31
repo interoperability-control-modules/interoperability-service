@@ -17,7 +17,7 @@ segment>.csv``), ``format_name`` (default the last topic segment), ``interval``,
   ``master_id``, ``outstation_id``; ``role``; for a served outstation ``bind_host``, ``conformance`` (``1815``, ``1547``, ``none``) and
   either ``compose`` (``{'functions': [key | {'key', 'optional': bool | [names]}], 'include_optional', 'curves': {'pairs', 'stored'},
   'schedules': {area: {'held', 'entries'}}, 'equipment': [keys]}``, the point set composed from the standard by
-  :mod:`interoperability.discovery.dnp3_builder`), ``registry_csv`` (a dnp3 registry's text) or ``profile_json``;
+  :mod:`presentation_service.discovery.dnp3_builder`), ``registry_csv`` (a dnp3 registry's text) or ``profile_json``;
   a served point set is validated against the standard and the result is in ``notes``.
 - ``ieee2030_5``: ``device_format`` (the format of the device to mirror), ``mirror_format``, ``server_url`` and the
   certificate paths; ``role``.

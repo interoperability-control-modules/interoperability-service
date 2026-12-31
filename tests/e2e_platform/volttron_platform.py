@@ -12,7 +12,7 @@ from pathlib import Path
 from volttrontesting.configs import AgentSpec
 from volttrontesting.platform_cli import PlatformCLI, PlatformError    # noqa: F401  (PlatformError re-exported)
 
-from interoperability.testing.naming import RTC_IDENTITY
+from presentation_service.testing.naming import RTC_IDENTITY
 
 # Unlockable git/path sources and volttron-testing itself: PlatformCLI writes the platform's poetry project from every
 # distribution in this environment, and a test library's requirements (docker, pytest-timeout, ...) have no place in the

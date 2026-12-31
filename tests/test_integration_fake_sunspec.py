@@ -16,14 +16,14 @@ from pathlib import Path
 
 import pytest
 
-from interoperability.discovery.device_formats import (infer_scaling, is_scale_factor_point, sunspec_device_transforms,
+from presentation_service.discovery.device_formats import (infer_scaling, is_scale_factor_point, sunspec_device_transforms,
                                              sunspec_point_path, sunspec_scale_factor)
-from interoperability.mapping_engine import UAITree
+from presentation_service.mapping_engine import UAITree
 from icm.transforms.parser import TransformParser
-from interoperability.transform_registry import TransformNotFoundError, TransformRegistry
+from presentation_service.transform_registry import TransformNotFoundError, TransformRegistry
 
 pytest.importorskip('sunspec2')
-from interoperability.discovery.sunspec import discover_file, fake_registry_rows, modbus_registry_rows  # noqa: E402
+from presentation_service.discovery.sunspec import discover_file, fake_registry_rows, modbus_registry_rows  # noqa: E402
 import case_helpers  # noqa: E402
 
 CASE = Path(__file__).parent / 'integration' / 'fake_sunspec'
@@ -61,7 +61,7 @@ def service(config):
     registry = TransformRegistry()
     for name, spec in config['formats'].items():
         registry.declare_format(name, **spec)
-    bundled = resources.files('interoperability').joinpath('transforms')
+    bundled = resources.files('presentation_service').joinpath('transforms')
     registry.update_registry([d for f in sorted(bundled.iterdir(), key=lambda f: f.name)
                               if f.is_file() and f.name.endswith('.json') for d in json.loads(f.read_text())]
                              + config['transforms'])

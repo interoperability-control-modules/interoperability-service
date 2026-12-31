@@ -11,7 +11,7 @@ dnp3_config = pytest.importorskip('volttron.driver.interfaces.dnp3.config')
 server = pytest.importorskip('protocol_proxy.protocol.dnp3.server')
 client = pytest.importorskip('protocol_proxy.protocol.dnp3.client')
 
-from interoperability.discovery import service as discovery_service  # noqa: E402
+from presentation_service.discovery import service as discovery_service  # noqa: E402
 
 TOPIC = 'site/served'
 

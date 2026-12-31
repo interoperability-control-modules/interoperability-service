@@ -9,7 +9,7 @@ the service's IEEE 1815.2 point registry, and writes:
 * a registry for the ``fake`` interface with the profile's values as starting values, for simulation;
 * the device configs for both interfaces;
 * the presentation service configuration (device format, transforms, mappings) through
-  :mod:`interoperability.discovery.device_formats`.
+  :mod:`presentation_service.discovery.device_formats`.
 
 Point names are ``<table>_<index>`` (``AI_297``). Scaling: the profile's multipliers are fixed, so either
 the format's transforms apply them (``service``) or the driver does (``driver``, the default). In driver mode
@@ -17,7 +17,7 @@ the registry's ``Scaling`` column carries the multiplier, which the DNP3 proxy a
 in both roles (multiplexed buffers included); an offset goes in the ``Transform`` column (``add(...)``), which
 the driver framework applies. The multiplier is never in both: the proxy and the framework would each apply it.
 
-    PYTHONPATH=src python -m interoperability.discovery.dnp3 --profile mandatory_1547.json --out build/
+    PYTHONPATH=src python -m presentation_service.discovery.dnp3 --profile mandatory_1547.json --out build/
 """
 from __future__ import annotations
 

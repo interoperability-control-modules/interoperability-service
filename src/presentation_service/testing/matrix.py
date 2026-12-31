@@ -2,7 +2,7 @@
 OpenFMB (and the real-time control agent, optionally), through the real driver interfaces and proxies in both roles and
 the interoperability service's chains.
 
-The parties are in :mod:`interoperability.testing.parties`; OpenFMB is the MQTT proxy with paho mocked (no broker), the
+The parties are in :mod:`presentation_service.testing.parties`; OpenFMB is the MQTT proxy with paho mocked (no broker), the
 protobuf codecs and the service's profile transforms. The service runs in-process on the bundled cases, with an OpenFMB
 reading and control alias per device (``openfmb/<module>/<Profile>/<mRID>``).
 
@@ -10,14 +10,14 @@ For each path the message the source interface produced (a poll, or the pushes a
 into the target's points and written through the target interface, then the value is checked at the external party:
 the master reads the served unit, the served interface receives the master's write, the client interface receives the
 server's control, the published protobuf decodes. Who does the transforming and writing is a
-:class:`~interoperability.testing.paths.MatrixOptions` choice.
+:class:`~presentation_service.testing.paths.MatrixOptions` choice.
 
     with Matrix(work_dir, MatrixOptions(writer='resource_bridge')) as matrix:
         for path in matrix_paths():
             result = matrix.run_path(path)
 
 The paths share state (a served device holds what the last path wrote), so they run one at a time in the order of
-:func:`~interoperability.testing.paths.matrix_paths`; a subset may be run in that order.
+:func:`~presentation_service.testing.paths.matrix_paths`; a subset may be run in that order.
 
 Every wait in here is cooperative (``volttrontesting.waiting.wait_for`` sleeps with gevent), and the process should be
 patched as an agent's is (``volttron.patching.monkey_patch()``) before the driver stack is imported. time is not

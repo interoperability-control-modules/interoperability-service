@@ -8,13 +8,13 @@ factor. From that this module writes:
 * a registry for the ``fake`` interface with the discovered values as starting values, for simulation;
 * the device configs for both interfaces;
 * the presentation service configuration (device format, transforms, mappings) through
-  :mod:`interoperability.discovery.device_formats`.
+  :mod:`presentation_service.discovery.device_formats`.
 
 Point names follow the ``device_formats`` convention (``705_Crv1_Pt1_V``). Only the first instance of a
 repeated model is used; further instances are reported. Requires the ``discovery`` extra (pysunspec2)::
 
-    PYTHONPATH=src python -m interoperability.discovery.sunspec --file device.json --out build/
-    PYTHONPATH=src python -m interoperability.discovery.sunspec --host 10.0.0.21 --unit 1 --scaling driver --out build/
+    PYTHONPATH=src python -m presentation_service.discovery.sunspec --file device.json --out build/
+    PYTHONPATH=src python -m presentation_service.discovery.sunspec --host 10.0.0.21 --unit 1 --scaling driver --out build/
 """
 from __future__ import annotations
 
@@ -239,7 +239,7 @@ def device_config(driver: str, registry_name: str, *, interval: float = 5, host:
 def presentation_config(device: DiscoveredDevice, device_format: str, device_topic: str, uai: list[str],
                         scaling: str, alias_formats: dict[str, str | dict]) -> tuple[dict, list[str]]:
     """Service configuration: format, transforms, the canonical resource and one alias per requested format
-    (see :func:`~interoperability.discovery.device_formats.resource_mappings` for the alias specs)."""
+    (see :func:`~presentation_service.discovery.device_formats.resource_mappings` for the alias specs)."""
     # The device format describes the engineering data; in driver scaling the factor points are the driver's
     # business (its sunssf transforms read them) and are not fields of the format.
     names = [p.name for p in device.points if not (scaling == 'driver' and p.is_scale_factor)]

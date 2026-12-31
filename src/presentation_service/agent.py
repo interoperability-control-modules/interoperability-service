@@ -45,7 +45,7 @@ class PresentationService(Agent):
 
         # Load bundled transforms, mappings and format declarations as configuration defaults. Only JSON
         # files directly inside each package directory are loaded; subdirectories are not.
-        package_root = resources.files('interoperability')
+        package_root = resources.files('presentation_service')
         known_transforms = self._load_bundled_definitions(package_root.joinpath('transforms'))
         known_mappings = self._load_bundled_definitions(package_root.joinpath('mappings'))
         known_formats = self._load_bundled_formats(package_root.joinpath('formats'))
@@ -271,7 +271,7 @@ class PresentationService(Agent):
     def discover(self, protocol: str, options: dict | None = None) -> dict:
         """Run a discovery generator and return the entries a device needs, for a client to review and store:
         the driver's device entry and registry rows, and the service configuration fragment (format, transforms,
-        canonical resource and aliases). Nothing is stored here. See :mod:`interoperability.discovery.service`."""
+        canonical resource and aliases). Nothing is stored here. See :mod:`presentation_service.discovery.service`."""
         from .discovery.service import discover as run_discovery
         return run_discovery(protocol, options or {}, self.transform_registry)
 

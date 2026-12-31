@@ -10,7 +10,7 @@ the subscribed pattern.
 
 from typing import Any
 
-import interoperability.agent as agent_module
+import presentation_service.agent as agent_module
 
 STUB_MAPPINGS = [{'id': 'stub-mapping'}]
 STUB_TRANSFORMS = [{'id': 'stub-transform'}]

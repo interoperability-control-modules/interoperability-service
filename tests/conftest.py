@@ -8,13 +8,13 @@ import os
 
 import pytest
 
-pytest_plugins = ['interoperability.testing.plugin']
+pytest_plugins = ['presentation_service.testing.plugin']
 
 
 @pytest.hookimpl(tryfirst=True)
 def pytest_configure(config):
     if os.environ.get('E2E_PLATFORM') == '1':
-        from interoperability.testing.plugin import SKIP_PATCH
+        from presentation_service.testing.plugin import SKIP_PATCH
         config.stash[SKIP_PATCH] = True
 
 

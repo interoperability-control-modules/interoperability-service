@@ -34,13 +34,13 @@ from volttron.driver.base.config import RemoteConfig                            
 from volttron.driver.interfaces.dnp3.config import Dnp3PointConfig                          # noqa: E402
 from volttron.driver.interfaces.dnp3.dnp3 import Dnp3                                       # noqa: E402
 
-import interoperability.agent as service_module                                             # noqa: E402
+import presentation_service.agent as service_module                                             # noqa: E402
 from bus_adapter import agent as adapter_module                                             # noqa: E402
 from bus_adapter.agent import MessageBusAdapter                                             # noqa: E402
 from bus_adapter.config import MessageBusAdapterConfig                                      # noqa: E402
 from icm.resources.codecs.openfmb import message_class                                      # noqa: E402
 from icm.resources.openfmb import bus as openfmb_bus                                        # noqa: E402
-from interoperability.testing.naming import DNP3_CASE, rows_of                              # noqa: E402
+from presentation_service.testing.naming import DNP3_CASE, rows_of                              # noqa: E402
 from protocol_proxy.ipc import SocketParams                                                 # noqa: E402
 from protocol_proxy.manager.gevent import GeventProtocolProxyManager                        # noqa: E402
 from protocol_proxy.protocol.mqtt import mqtt_proxy as mqtt_module                          # noqa: E402
@@ -148,7 +148,7 @@ def service(case):
             pass
     with mock.patch.object(service_module.Agent, '__init__', lambda self, **kw: setattr(self, 'vip', SimpleNamespace(config=FakeConfig()))):
         service = service_module.PresentationService()
-    root = resources.files('interoperability')
+    root = resources.files('presentation_service')
     service.configure_main(None, 'NEW', {'formats': {**service._load_bundled_formats(root.joinpath('formats')), **case['formats']},
                                          'transforms': service._load_bundled_definitions(root.joinpath('transforms')) + case['transforms'],
                                          'mappings': case['mappings']})

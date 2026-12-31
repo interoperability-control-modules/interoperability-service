@@ -12,7 +12,7 @@ underscores (``DERSettings_setMaxW``, ``MirrorMeterReading_V_PhaseA``, ``DERCurv
 device format converts to and from ``2030.5`` with plain copies, so a message from the mirror is already in the
 service's ``2030.5`` convention and a ``2030.5`` message written to it becomes flat points for the driver.
 
-    PYTHONPATH=src python -m interoperability.discovery.ieee2030_5 --config presentation_config.json \\
+    PYTHONPATH=src python -m presentation_service.discovery.ieee2030_5 --config presentation_config.json \\
         --device-format fake_sunspec_pv --out build/
 """
 from __future__ import annotations
@@ -256,7 +256,7 @@ def load_registry(config_path: Path) -> TransformRegistry:
     registry = TransformRegistry()
     for name, spec in config.get('formats', {}).items():
         registry.declare_format(name, **spec)
-    bundled = resources.files('interoperability').joinpath('transforms')
+    bundled = resources.files('presentation_service').joinpath('transforms')
     registry.update_registry([d for f in sorted(bundled.iterdir(), key=lambda f: f.name)
                               if f.is_file() and f.name.endswith('.json') for d in json.loads(f.read_text())]
                              + config.get('transforms', []))

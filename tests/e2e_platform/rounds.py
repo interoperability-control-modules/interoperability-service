@@ -10,8 +10,8 @@ from dataclasses import dataclass
 
 import pytest
 
-from interoperability.testing.naming import PROTOCOLS
-from interoperability.testing.paths import KINDS, MatrixPath, rtc_paths
+from presentation_service.testing.naming import PROTOCOLS
+from presentation_service.testing.paths import KINDS, MatrixPath, rtc_paths
 
 MODES = ('default', 'rtc')
 # The (mode, path) pairs left after -k and other deselection (tests/conftest.py records them).

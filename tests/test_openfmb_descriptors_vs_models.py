@@ -5,7 +5,7 @@ import pytest
 pytest.importorskip('google.protobuf')
 from icm.resources.codecs import openfmb as codec  # noqa: E402
 
-from interoperability.field_universe import models_provider, openfmb_fields  # noqa: E402
+from presentation_service.field_universe import models_provider, openfmb_fields  # noqa: E402
 from icm.models.openfmb import PROFILES  # noqa: E402
 
 READING = {'readingMessageInfo': {'messageInfo': {'identifiedObject': {'mRID': 'msg-1'},
