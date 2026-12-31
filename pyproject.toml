@@ -3,7 +3,7 @@ requires = ["poetry-core>=2.0.0"]
 build-backend = "poetry.core.masonry.api"
 
 [project]
-name = "interoperability-service"
+name = "interop-cm-presentation-service"
 version = "1.0.0"
 description = "The interoperability service: resources, formats and the transforms between them, with discovery."
 authors = [{name = "David Raker", email = "david.raker@pnnl.gov"}]
@@ -44,7 +44,7 @@ openfmb = ["protobuf>=6.31.1"]
 e2e = ["volttron-testing>0.5.1rc4", "pytest-timeout>=2.1", "protobuf>=6.31.1"]
 
 [project.scripts]
-interoperability-service = "interoperability.agent:main"
+interop-cm-presentation-service = "interoperability.agent:main"
 
 [project.urls]
 Repository = "https://github.com/interoperability-control-modules/interoperability-service"

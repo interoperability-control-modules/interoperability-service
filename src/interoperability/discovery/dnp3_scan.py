@@ -89,7 +89,7 @@ async def scan_outstation_async(host: str, port: int = 20000, master_id: int = 2
     try:
         from dnp3.master import Master, MasterConfig, MasterTcpRunner
     except ImportError as e:   # pragma: no cover - depends on the environment
-        raise RuntimeError('scanning a DNP3 outstation needs the dnp3py package: pip install "interoperability-service[discovery]"') from e
+        raise RuntimeError('scanning a DNP3 outstation needs the dnp3py package: pip install "interop-cm-presentation-service[discovery]"') from e
     handler = _handler_class()()
     master = Master(handler=handler, config=MasterConfig(address=master_id, outstation_address=outstation_id))
     runner = MasterTcpRunner(master=master, host=host, port=port, response_timeout=timeout)

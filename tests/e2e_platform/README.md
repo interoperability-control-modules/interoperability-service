@@ -66,7 +66,7 @@ verified through the Resource Bridge's report of the outstation's DNP3 response,
 - This venv with the driver stack, the proxies, `volttron`/`vctl`, `paho-mqtt`, `protobuf`,
   and `volttron-lib-auth` matching `volttron-core` (rc36 needs rc11 or later).
 - The agents installed in this venv: they are installed on the platform by distribution name
-  (`volttron-platform-driver`, `interoperability-service`, `interop-cm-resource-bridge`,
+  (`volttron-platform-driver`, `interop-cm-presentation-service`, `interop-cm-resource-bridge`,
   `interop-cm-message-bus-adapter`, and `interop-cm-realtime-control` for the `rtc` mode), so `vctl install`
   takes the environment's copy, the code under test.
 - For the `rtc` mode, PyJulia, Julia (`JULIA`) and the CtrlEvalEngine (`CEE_APP_PATH`).

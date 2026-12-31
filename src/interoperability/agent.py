@@ -22,7 +22,7 @@ from .mapping_engine import  ResourceNode, UAITree
 
 _log = logging.getLogger(__name__)
 try:
-    __version__ = distribution_version('interoperability-service')
+    __version__ = distribution_version('interop-cm-presentation-service')
 except PackageNotFoundError:
     __version__ = '0+unknown'
 

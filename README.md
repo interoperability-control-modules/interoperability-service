@@ -647,7 +647,7 @@ writer.record({k: v for k, v in to_write.items() if f'devices/site1/mirror/{k}' 
 
 ```
 interoperability_service/
-  pyproject.toml                  Poetry package metadata (name: interoperability-service)
+  pyproject.toml                  Poetry package metadata (name: interop-cm-presentation-service)
   setup.py                        Legacy VOLTTRON agent packaging shim
   sample_config.json              Skeleton of the config store entry
   src/interoperability/
