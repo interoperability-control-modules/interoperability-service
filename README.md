@@ -407,7 +407,7 @@ Conventions the 2030.5, 1547 and SunSpec to 1815.2 files rely on, beyond those o
   `ess` or `solarInverter` block gets `conductingEquipment.mRID` from `param('mrid')` and its name
   from `param('name')`, so the alias for the topic supplies the device identity in its `parameters`.
   Per OpenFMB the message mRID identifies the message and the equipment mRID the device; the sample
-  generator in `models/openfmb/generate_samples.py` predates this and reuses the device mRID for both.
+  generator of `interop-cm-lib-models-openfmb` (`generate_samples.py`) predates this and reuses the device mRID for both.
   The reverse definitions (`openfmb.ess.reading -> openfmb.ess`) drop the header so an inbound profile
   reaches `openfmb_to_61850.json`. A device publishes through
   `device -> sunspec -> 61850 -> openfmb.solar -> openfmb.solar.reading`, four transforms, which is
@@ -647,32 +647,29 @@ writer.record({k: v for k, v in to_write.items() if f'devices/site1/mirror/{k}' 
 
 ```
 interoperability_service/
-  pyproject.toml                  Poetry package metadata (name: interop-cm-presentation-service)
-  setup.py                        Legacy VOLTTRON agent packaging shim
-  sample_config.json              Skeleton of the config store entry
+  pyproject.toml                  package metadata (name: interop-cm-presentation-service)
+  setup.py, src/setup.py          legacy VOLTTRON agent packaging shims
   src/presentation_service/
     agent.py                      PresentationService agent, RPC and pubsub endpoints
     mapping_engine.py             UAI tree, resource nodes, resolution and alias following
-    resource.py                   Resource pydantic models, the ResourceData client helper and ResourceWriter
-    transform_parser.py           Expression grammar and convtools pipeline builder
     transform_registry.py         networkx graph of transforms between formats
+    field_universe.py             every field a format can carry, from models, configuration or the transforms
+    iec61850_vocabulary.py        the IEC 61850 vocabulary the 61850 hub format is checked against
     discovery/                    configuration tooling, not needed at runtime
       device_formats.py           a driver's flat point list as a format; SunSpec and DNP3 transforms from point names
       sunspec.py                  registries and configuration from a SunSpec device scan (pysunspec2)
       dnp3.py                     registries and configuration from an IEEE 1815.2 profile or point listing
+      dnp3_builder.py             the point set of an IEEE 1815.2 outstation the platform serves
+      dnp3_scan.py                the points a reachable DNP3 outstation implements (dnp3py)
+      ieee2030_5.py               the IEEE 2030.5 driver's registry, device configuration and device format
       point_maps.py               the IEEE 2030.5 agent's point map, generated from field maps
-    field_universe.py             every field a format can carry, from models, configuration or the transforms
-    codecs/                       wire codecs: protobuf encoding of OpenFMB profiles (extra ``openfmb``)
-    transforms/                   Bundled transform JSON files and the transform function library
-    formats/                      Bundled format declarations (the OpenFMB profile formats and their protobuf messages)
-    mappings/                     Bundled default mappings (currently none)
-    models/openfmb/               OpenFMB pydantic models generated from the protobuf PSM, plus profile builders and sample generator
-    models/openfmb/descriptors/   one protobuf FileDescriptorSet per OpenFMB edition (1.0, 2.0, 2.1, 2.2) and their manifest
-    models/sunspec/               Generated SunSpec Modbus models (one module per model id), SunSpecDevice container, builders
-    models/ieee1815_2/            Generated IEEE 1815.2 (MESA-DER) point enums, function-group profiles, PointDatabase, builders
-    models/ieee2030_5/            Generated IEEE 2030.5 schema types, enums and builders
-  tests/                          pytest suite for the parser, registry, bundled files, loader, and the generated protocol models
-  doc/                            Placeholder, currently empty
+      service.py                  discovery as a service call (the discover RPC)
+    testing/                      the shared end-to-end matrix and its pytest plugin (extra ``e2e``)
+    transforms/                   bundled transform JSON files and the transform function library
+    formats/                      bundled format declarations (the OpenFMB profile formats and their protobuf messages)
+    mappings/                     bundled default mappings (currently none)
+  tests/                          pytest suite, the real-platform matrix (tests/e2e_platform) and its external parties
+  tools/                          one-off maintenance scripts (the Edition 2 hub rename)
 ```
 
 ### Where the transform files came from
@@ -683,87 +680,24 @@ SunSpec to 1815.2 files from a cross-reference table of the IEEE 1547.1 mapping 
 Neither source nor the scripts that read them are part of this package; edit the JSON files
 directly.
 
-### OpenFMB models
+### Protocol models, OpenFMB descriptors and codecs
 
-`models/openfmb/` is generated by its `generate_models.py` from the OpenFMB protobuf PSM
-(v2.2, from a clone of the OpenFMB Users Group's `psm-protobuf-python` repository named by the
-`OPENFMB_PSM_PROTOBUF_PYTHON` environment variable), which is the authority for message shapes. There is one package per OpenFMB module
-(`ess_module`, `solar_module`, `common_module`, ...) holding a pydantic class per protobuf
-message and an `Enum` per enumeration; `PROFILES` maps the 67 profile names to their classes.
-The classes follow protobuf's JSON mapping, which is what OpenFMB adapters publish: field names
-as in the `.proto` files (`essReading.readingMMXU.W.net.cVal.mag`), enumerations by name,
-wrapper types collapsed to scalars, 64 bit integers accepted as strings or numbers; validating
-with them rejects unknown fields. The service does not validate payloads with these classes at
-runtime (the protobuf codec's parse is the runtime shape check): they serve the hand-written
-builders, the sample generator, typed test fixtures and, through `PROFILES`, the default
-`openfmb*` field universes. The per-edition protobuf descriptors described below are the runtime
-authority and the only edition-aware source; both are kept deliberately, and a test holds the
-descriptor-derived universe equal to the model-derived one for the newest edition. Regeneration
-needs `protobuf>=6.31` on the path; the generated package needs only pydantic. `profile_builders.py` offers hand-written constructors for the DER profiles and
-`generate_samples.py` writes example messages to `solar_json_output/`. The `openfmb` field
-universe used by the transform registry is derived from these classes.
+The protocol models (`icm.models.sunspec`, `icm.models.ieee1815_2`, `icm.models.ieee2030_5`,
+`icm.models.openfmb`) and the OpenFMB descriptors, codecs and bus headers (`icm.resources`) come from the
+`interop-cm-lib-*` packages of the icm-utils repository, whose READMEs describe their sources, the
+generators and how to regenerate them.
 
-The protobuf side knows every OpenFMB edition at once. `icm/resources/openfmb/generate_descriptors.py` (in the
-`interop-cm-lib-resources` package, beside the loader) reads the serialised
-file descriptors out of the `psm-protobuf-python` bindings at each release tag (`v1.0.0` to `v2.2.0`)
-and stores one `FileDescriptorSet` per edition in the `interop-cm-lib-resources` package
-(`icm/resources/openfmb/descriptors/`); at runtime `icm.resources.openfmb.descriptors` loads each into a
-private descriptor pool, because protobuf's shared default pool refuses a second edition of the same
-`.proto` file. `icm.resources.codecs.openfmb`
-turns a transform's output dict into protobuf bytes and back (`encode`, `decode`), keyed by the
-message name the format declares as `proto` and by the edition the alias declares (`edition`, in
-the alias's resource; unset means the newest). Nothing on the wire names the edition, so the alias
-has to; a 2.1 participant's messages decode through the 2.1 pool and a 2.2 participant's through the
-2.2 pool, and both reach the same transforms, since shared messages keep their field names across
-editions. The `openfmb.*-<edition>` formats (`openfmb.ess.reading-2.1`) are the same universes
-filtered by what that edition's descriptors define, for scoring and validation; the newest edition's
-descriptor universe is identical to the one derived from the pydantic models. This needs the
-`protobuf` runtime, installed by the `openfmb` extra; nothing else in the service does.
+The service does not validate payloads with the OpenFMB classes at runtime (the protobuf codec's parse is the runtime
+shape check): through `PROFILES` they give the default `openfmb*` field universes. The per-edition protobuf
+descriptors are the runtime authority and the only edition-aware source; a test holds the descriptor-derived universe
+equal to the model-derived one for the newest edition. The `openfmb.*-<edition>` formats (`openfmb.ess.reading-2.1`)
+are the same universes filtered by what that edition's descriptors define, for scoring and validation. An alias
+declares the edition its participant speaks (`edition`, in the alias's resource; unset means the newest), since nothing
+on the wire names it. Encoding needs the `protobuf` runtime, installed by the `openfmb` extra; nothing else in the
+service does.
 
-### External sources the generators read
-
-Standards material that cannot be redistributed is never looked for at a fixed place; each generator takes
-a path or an environment variable and says what to set when it is missing:
-
-| Variable | What it names | Used by |
-|---|---|---|
-| `IEEE2030_5_SCHEMAS` | a directory of IEEE Std 2030.5 supplemental material, one folder per edition named by year (`2013/`, `2018/`, `2023/`), each holding that edition's `sep.xsd` at any depth | `models/ieee2030_5/generate_models.py` |
-| `OPENFMB_PSM_PROTOBUF_PYTHON` | a clone of https://github.com/OpenFMB-Users-Group/psm-protobuf-python with its tags fetched | `models/openfmb/generate_models.py`, `generate_descriptors.py` |
-| `SUNSPEC_MODELS` | the `json` directory of a clone of https://github.com/sunspec/models (optional: the installed `pysunspec2` package's copy is the default) | `models/sunspec/generate_models.py` |
-
-The IEEE 1815.2 profile is vendored (`sources/ieee1815_2/`) and needs nothing external.
-
-### External sources the generators read
-
-Standards material that cannot be redistributed is never looked for at a fixed place; each generator takes
-a path or an environment variable and says what to set when it is missing:
-
-| Variable | What it names | Used by |
-|---|---|---|
-| `IEEE2030_5_SCHEMAS` | a directory of IEEE Std 2030.5 supplemental material, one folder per edition named by year (`2013/`, `2018/`, `2023/`), each holding that edition's `sep.xsd` at any depth | `models/ieee2030_5/generate_models.py` |
-| `OPENFMB_PSM_PROTOBUF_PYTHON` | a clone of https://github.com/OpenFMB-Users-Group/psm-protobuf-python with its tags fetched | `models/openfmb/generate_models.py`, `generate_descriptors.py` |
-| `SUNSPEC_MODELS` | the `json` directory of a clone of https://github.com/sunspec/models (optional: the installed `pysunspec2` package's copy is the default, which may lag the repository) | `models/sunspec/generate_models.py` |
-
-The IEEE 1815.2 profile is vendored (`sources/ieee1815_2/`) and needs nothing external.
-
-### SunSpec, IEEE 1815.2 and IEEE 2030.5 models
-
-The sibling packages `models/sunspec/`, `models/ieee1815_2/` and `models/ieee2030_5/` give
-the other three DER protocols the same treatment: pydantic models of every class the
-standard defines plus keyword-only `build_*` constructors in a `profile_builders.py`. All
-three are generated; each package has a `generate_models.py` whose docstring names the
-source and the command. Run the generators as scripts from this directory, for example
-`python src/interoperability/models/sunspec/generate_models.py`, so a broken generated
-module cannot stop regeneration. Hand-written code lives only in each package's
-`common.py` and in the generators.
-
-| Package        | Source                                                                                     | Shape                                                                                                                                                                                                                                       |
-|----------------|--------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `sunspec`      | SunSpec Alliance `models/json/model_*.json` (the copy the installed `pysunspec2` package ships, or a clone named by `SUNSPEC_MODELS`)   | One module per model id (`models/model_701.py`). Group classes mirror the model's groups; repeating groups are lists. `enum16` / `bitfield32` points get `IntEnum` / `IntFlag` classes but also accept plain ints. Point metadata (type, size, units, scale-factor point, access, mandatory) is kept in `json_schema_extra`, and `scaled_value()` applies the scale factor. `SunSpecDevice` is the `{model_id: model}` mapping the `sunspec` transform format uses and dispatches each entry to its class. |
-| `ieee1815_2`   | `full.json` profile of the IEEE 1815.2 test tool (pnnl/ieee-std-1815-2-test-tool), reconciled and vendored under `sources/ieee1815_2/` | `points.py` has an `IntEnum` per point type named by IEC 61850 identifier (`AI.DGEN_WMaxRtg == 4`) and a `POINTS` registry of `PointDefinition` metadata. `profiles.py` has one class per function group (`Nameplate`, `VoltVar`, `Curve`, `Scheduling`, ...) split into `AI` / `AO` / `BI` / `BO` / `CTR` sub-models, plus `Meter`, `Inverter`, `Battery` and `DERUnit` blocks that resolve indexes by instance number. `to_points()` / `from_points()` convert to and from the flat `PointDatabase`, whose `inputs()` and `outputs()` match the `1815.2.inputs` and `1815.2.outputs` formats. |
-| `ieee2030_5`   | The IEEE 2030.5 `sep.xsd` schema from the standard's supplemental material (editions 2013, 2018 and 2023; IEEE copyright, so not in the repository: obtained from IEEE and located through the `IEEE2030_5_SCHEMAS` environment variable), rendered with xsdata by the generator; enumerations from Eclipse VOLTTRON's transcription, vendored under `sources/ieee2030_5/` | `sep.py` has every type of the newest edition (2023) with the schema's inheritance, element and attribute names, descriptions and integer bounds; hex-binary values are hex strings. Simple-content wrappers (`PerCent`, `PowerOfTenMultiplierType`, the 2023 `*ControlType` setpoints with their `disabled` attribute) are folded to their scalar, recorded in the field's metadata, so a setpoint is a number as on the wire; the `schemaVer` attribute every 2023 root element carries is an optional attribute of the type; the `*_r2_3` revision markers are kept but flagged. Every field is optional so partial payloads validate, and `missing_required()` reports what the schema would still demand. `editions.py` records, per edition, every type with its members, the XML namespace, the curve types and the control-mode bits, so a remote speaking 2013 or 2018 is a profile of the same models (`EDITIONS`, `fields_of`, `available_in`). Builders are generated for resources, not for `*Link` or `*List` containers. |
-
-The `2030.5` format's field universe comes from these models; `2030.5-2013`, `2030.5-2018` and
+The `2030.5` format's field universe comes from the IEEE 2030.5 models (the `editions` table
+of `icm.models.ieee2030_5`); `2030.5-2013`, `2030.5-2018` and
 `2030.5-2023` are the same universe filtered by what each edition defines, for resources that
 declare an older edition. The 2023 revision is additive apart from the `schemaVer` attribute and
 the wire namespace of 2013 (`http://zigbee.org/sep`); `DERStatus.connectStatus`, the inject/absorb
