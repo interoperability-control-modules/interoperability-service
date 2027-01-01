@@ -35,9 +35,9 @@ from volttrontesting.waiting import free_port, port_open, wait_for
 
 from icm.resources.codecs.openfmb import decode as decode_profile
 from icm.resources.openfmb.bus import topic_of
-from interoperability.testing.paths import PathResult
-from interoperability.testing.naming import DEVICES, OPENFMB_FAMILY, PROTO, PROTOCOLS, openfmb_alias, roles
-from interoperability.testing.stimulus import HZ, PIN, W
+from presentation_service.testing.paths import PathResult
+from presentation_service.testing.naming import DEVICES, OPENFMB_FAMILY, PROTO, PROTOCOLS, openfmb_alias, roles
+from presentation_service.testing.stimulus import HZ, PIN, W
 from protocol_proxy.protocol.dnp3 import testing as dnp3_tool
 from protocol_proxy.protocol.modbus.testing import ModbusMaster, SunSpecDevice
 
@@ -285,7 +285,7 @@ class PlatformMatrix:
         """The agent's Active Power Limit as an independent 1815.2 master reads it from the served outstation: AI 148 is
         the DWMX.LimW read-back (raw tenths... per the profile's multiplier). The enable (BI 69) is a binary input the
         reference control station does not report, so it is not observable this way."""
-        from interoperability.discovery.device_formats import dnp3_scaling
+        from presentation_service.discovery.device_formats import dnp3_scaling
         raw = self.dnp3_read([148], 30).get(148)
         return {'LimWMax': None if raw is None else raw * dnp3_scaling('AI_148')[0]}
 
@@ -312,7 +312,7 @@ class PlatformMatrix:
         if dst == 'DNP3':
             # DSTO.UseSocPct (AI 48) as the raw integer the profile's multiplier gives; the limit read-back (AI 148) is
             # what the control paths into the agent observe.
-            from interoperability.discovery.device_formats import dnp3_scaling
+            from presentation_service.discovery.device_formats import dnp3_scaling
             return self.observe_telemetry(dst, expected_dnp3={48: round(soc / dnp3_scaling('AI_48')[0])}, timeout=90)
         if dst == '2030.5':
             def read():

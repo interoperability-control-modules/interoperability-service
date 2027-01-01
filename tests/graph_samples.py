@@ -11,7 +11,7 @@ from __future__ import annotations
 import enum
 import typing
 
-from interoperability.field_universe import _group_type
+from presentation_service.field_universe import _group_type
 from icm.models.ieee2030_5 import sep
 from icm.models.openfmb import PROFILES, OpenFMBMessage
 from icm.models.sunspec import MODEL_REGISTRY, SunSpecGroup

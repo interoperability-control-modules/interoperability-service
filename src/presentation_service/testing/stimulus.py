@@ -1,6 +1,6 @@
 """What the matrix's paths carry: a system meter reading (W, Hz) and an enabled active power limit (percent of WMax),
 and the real-time control agent's settings and topics."""
-from interoperability.discovery.device_formats import dnp3_scaling
+from presentation_service.discovery.device_formats import dnp3_scaling
 
 W, HZ = 4321, 60
 LIMIT_PCT = 50

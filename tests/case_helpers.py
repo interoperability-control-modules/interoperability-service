@@ -8,12 +8,12 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 
-from interoperability.testing.naming import CASES
+from presentation_service.testing.naming import CASES
 
 
 def case_dir(case: Path, mode: str) -> Path:
     """A generated case's files in one scaling mode. The service-scaling files are package data of
-    ``interoperability.testing`` (the matrix reads them in every repository that runs it); the driver-scaling ones and
+    ``presentation_service.testing`` (the matrix reads them in every repository that runs it); the driver-scaling ones and
     the inputs of ``build_configs.py`` stay under ``tests/integration/<case>``."""
     return CASES / Path(case).name / 'service_scaling' if mode == 'service' else Path(case) / f'{mode}_scaling'
 

@@ -500,7 +500,7 @@ def process(path: Path, apply: bool) -> list:
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--apply', action='store_true')
-    ap.add_argument('--transforms', default=str(Path(__file__).resolve().parents[1] / 'src' / 'interoperability' / 'transforms'))
+    ap.add_argument('--transforms', default=str(Path(__file__).resolve().parents[1] / 'src' / 'presentation_service' / 'transforms'))
     ap.add_argument('--verbose', action='store_true')
     args = ap.parse_args(argv)
     files = sorted(p for p in Path(args.transforms).glob('*.json') if '61850' in p.name)

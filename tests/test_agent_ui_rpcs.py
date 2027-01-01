@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-import interoperability.agent as agent_module
-from interoperability.transform_registry import TransformNotFoundError
-from interoperability.testing.naming import SUNSPEC_CASE
+import presentation_service.agent as agent_module
+from presentation_service.transform_registry import TransformNotFoundError
+from presentation_service.testing.naming import SUNSPEC_CASE
 
 CASE = SUNSPEC_CASE / 'presentation_config.json'
 SCAN = SUNSPEC_CASE / 'discovery.json'
@@ -21,7 +21,7 @@ def service(monkeypatch):
         def subscribe(self, callback, actions=None, pattern=None): pass
     monkeypatch.setattr(agent_module.Agent, '__init__', lambda self, **kwargs: setattr(self, 'vip', type('V', (), {'config': FakeConfig()})()))
     svc = agent_module.PresentationService()
-    package_root = resources.files('interoperability')
+    package_root = resources.files('presentation_service')
     case = json.loads(CASE.read_text())
     svc.configure_main(None, 'NEW', {
         'formats': {**svc._load_bundled_formats(package_root.joinpath('formats')), **case['formats']},

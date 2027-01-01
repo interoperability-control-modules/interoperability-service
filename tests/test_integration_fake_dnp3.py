@@ -14,13 +14,13 @@ from pathlib import Path
 
 import pytest
 
-from interoperability import field_universe
-from interoperability.discovery.device_formats import dnp3_device_transforms, dnp3_point_path, dnp3_scaling
-from interoperability.discovery.dnp3 import discover_indexes, discover_profile, dnp3_registry_rows, fake_registry_rows
-from interoperability.mapping_engine import UAITree
-from interoperability.discovery.point_maps import ieee2030_5_point_map
+from presentation_service import field_universe
+from presentation_service.discovery.device_formats import dnp3_device_transforms, dnp3_point_path, dnp3_scaling
+from presentation_service.discovery.dnp3 import discover_indexes, discover_profile, dnp3_registry_rows, fake_registry_rows
+from presentation_service.mapping_engine import UAITree
+from presentation_service.discovery.point_maps import ieee2030_5_point_map
 from icm.transforms.parser import TransformParser
-from interoperability.transform_registry import TransformRegistry
+from presentation_service.transform_registry import TransformRegistry
 
 from case_helpers import case_dir
 
@@ -65,7 +65,7 @@ def service(config):
     registry = TransformRegistry()
     for name, spec in config['formats'].items():
         registry.declare_format(name, **spec)
-    bundled = resources.files('interoperability').joinpath('transforms')
+    bundled = resources.files('presentation_service').joinpath('transforms')
     registry.update_registry([d for f in sorted(bundled.iterdir(), key=lambda f: f.name)
                               if f.is_file() and f.name.endswith('.json') for d in json.loads(f.read_text())]
                              + config['transforms'])

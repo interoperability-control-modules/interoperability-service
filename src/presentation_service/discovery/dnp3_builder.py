@@ -10,7 +10,7 @@ AI that reads it back), which must be included or left out together.
 level, a choice of function groups and the points they bring into an index listing. :func:`validate` checks an
 index listing from any source (a profile file, a registry, a scan) against the standard: unknown indexes, the
 mandatory points missing for the claimed conformance, pairs with one end missing, and how much of each function
-group is present. Both feed :func:`interoperability.discovery.dnp3.discover_indexes`, which does the rest.
+group is present. Both feed :func:`presentation_service.discovery.dnp3.discover_indexes`, which does the rest.
 """
 from __future__ import annotations
 

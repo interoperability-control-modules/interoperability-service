@@ -6,7 +6,7 @@ Input (this directory):
 
 Outputs (overwritten), one directory per scaling mode:
   service_scaling/   the driver publishes raw counts; the transforms apply the profile multipliers
-                     (package data the matrix reads: src/interoperability/testing/cases/fake_dnp3/)
+                     (package data the matrix reads: src/presentation_service/testing/cases/fake_dnp3/)
   driver_scaling/      the driver applies them (registry Transform / Scaling columns); the transforms do not
 
 Each holds the fake and dnp3 driver registries, device configs for both interfaces, the presentation service
@@ -19,11 +19,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from interoperability.discovery.dnp3 import discover_profile, write_case
-from interoperability.testing.naming import CASES
+from presentation_service.discovery.dnp3 import discover_profile, write_case
+from presentation_service.testing.naming import CASES
 
 HERE = Path(__file__).resolve().parent
-# The service-scaling case is package data of interoperability.testing (the matrix reads it); driver_scaling stays here.
+# The service-scaling case is package data of presentation_service.testing (the matrix reads it); driver_scaling stays here.
 SERVICE_CASE = CASES / HERE.name / 'service_scaling'
 DEVICE_FORMAT = 'fake_dnp3_der'
 DEVICE_TOPIC = 'devices/site1/feeder1/der'

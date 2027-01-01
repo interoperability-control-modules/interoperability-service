@@ -9,12 +9,12 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from interoperability.discovery import ieee2030_5 as mirror_gen
-from interoperability.discovery.device_formats import dnp3_device_transforms, resource_mappings
-from interoperability.testing.naming import (CLIENT_FORMAT, DEVICES, DNP3_CASE, MRID, OPENFMB_FAMILY, RTC_FORMAT, RTC_IDENTITY,
+from presentation_service.discovery import ieee2030_5 as mirror_gen
+from presentation_service.discovery.device_formats import dnp3_device_transforms, resource_mappings
+from presentation_service.testing.naming import (CLIENT_FORMAT, DEVICES, DNP3_CASE, MRID, OPENFMB_FAMILY, RTC_FORMAT, RTC_IDENTITY,
                                              RTC_UAI, SERVED_FORMAT, SUNSPEC_CASE, bridge_name, cee_app_path, device_topic,
                                              julia_path, openfmb_alias, roles, rows_of, uai)
-from interoperability.testing.stimulus import (RTC_CAPACITY_KW, RTC_CONTROL_TOPIC, RTC_MODES_TOPIC, RTC_SOC, RTC_STATUS_TOPIC, RTC_W,
+from presentation_service.testing.stimulus import (RTC_CAPACITY_KW, RTC_CONTROL_TOPIC, RTC_MODES_TOPIC, RTC_SOC, RTC_STATUS_TOPIC, RTC_W,
                                                rtc_modes)
 from icm.resources.openfmb.bus import topic_of
 
@@ -39,7 +39,7 @@ RESOURCE_BRIDGE, BUS_ADAPTER, SERVICE, DRIVER = 'platform.resource_bridge', 'pla
 # The real-time control agent (the rtc mode): a bus-only resource in the `rtc_controller` format (plain copies of the 61850
 # hub's logical nodes). Controls reach it on RTC_CONTROL_TOPIC through a Resource Bridge bus end; it publishes its status
 # on RTC_STATUS_TOPIC every tick. Its fake 10 kW storage follows a 4.321 kW setpoint at 50 % state of charge.
-# (RTC_IDENTITY and its topics, capacity, power and state of charge: interoperability.testing.naming and .stimulus.)
+# (RTC_IDENTITY and its topics, capacity, power and state of charge: presentation_service.testing.naming and .stimulus.)
 
 
 def write_csv(path: Path, rows: list[dict]):

@@ -10,7 +10,7 @@ interface and one real proxy subprocess.
   with it, both on the fake_sunspec_pv_sep2 mirror rows.
 
 A served device and a client-role device of the same protocol are different devices to the service, with their own
-device formats (see ``interoperability.testing.service``).
+device formats (see ``presentation_service.testing.service``).
 """
 import json
 from functools import partial

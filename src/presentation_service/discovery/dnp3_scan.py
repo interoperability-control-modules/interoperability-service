@@ -2,13 +2,13 @@
 
 IEEE 1815.2 fixes what every index means, so the one thing a device adds is which indexes it has. An integrity
 poll (READ of classes 0 to 3) answers that: every static object the outstation reports is an implemented point.
-The result is the ``{table: [index, ...]}`` listing :func:`interoperability.discovery.dnp3.discover_indexes`
+The result is the ``{table: [index, ...]}`` listing :func:`presentation_service.discovery.dnp3.discover_indexes`
 takes, plus the values read, which seed the fake registry.
 
 The poll runs on dnp3py's asyncio master. The service agent runs on gevent, so it does not run the poll in its
 own process: :func:`scan_outstation_isolated` runs this module as a subprocess and reads its JSON.
 
-    python -m interoperability.discovery.dnp3_scan --host 127.0.0.1 --port 20000 --master-id 2 --outstation-id 1
+    python -m presentation_service.discovery.dnp3_scan --host 127.0.0.1 --port 20000 --master-id 2 --outstation-id 1
 """
 from __future__ import annotations
 
@@ -89,7 +89,7 @@ async def scan_outstation_async(host: str, port: int = 20000, master_id: int = 2
     try:
         from dnp3.master import Master, MasterConfig, MasterTcpRunner
     except ImportError as e:   # pragma: no cover - depends on the environment
-        raise RuntimeError('scanning a DNP3 outstation needs the dnp3py package: pip install "interoperability-service[discovery]"') from e
+        raise RuntimeError('scanning a DNP3 outstation needs the dnp3py package: pip install "interop-cm-presentation-service[discovery]"') from e
     handler = _handler_class()()
     master = Master(handler=handler, config=MasterConfig(address=master_id, outstation_address=outstation_id))
     runner = MasterTcpRunner(master=master, host=host, port=port, response_timeout=timeout)
@@ -124,7 +124,7 @@ def scan_outstation(host: str, port: int = 20000, master_id: int = 2, outstation
 
 def scan_outstation_isolated(host: str, port: int = 20000, master_id: int = 2, outstation_id: int = 1, timeout: float = 10.0) -> ScanResult:
     """The scan in a subprocess of this interpreter: the service agent's gevent loop and dnp3py's asyncio stay apart."""
-    cmd = [sys.executable, '-m', 'interoperability.discovery.dnp3_scan', '--host', host, '--port', str(port), '--master-id', str(master_id),
+    cmd = [sys.executable, '-m', 'presentation_service.discovery.dnp3_scan', '--host', host, '--port', str(port), '--master-id', str(master_id),
            '--outstation-id', str(outstation_id), '--timeout', str(timeout), '--json']
     try:
         done = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout * 4 + 15)

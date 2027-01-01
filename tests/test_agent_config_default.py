@@ -10,7 +10,7 @@ the subscribed pattern.
 
 from typing import Any
 
-import interoperability.agent as agent_module
+import presentation_service.agent as agent_module
 
 STUB_MAPPINGS = [{'id': 'stub-mapping'}]
 STUB_TRANSFORMS = [{'id': 'stub-transform'}]
@@ -75,4 +75,4 @@ def test_set_default_uses_the_name_configure_main_subscribes_to(monkeypatch):
 
 def test_the_agent_reports_the_installed_distribution_version():
     from importlib.metadata import version
-    assert agent_module.__version__ == version('interoperability-service')
+    assert agent_module.__version__ == version('interop-cm-presentation-service')

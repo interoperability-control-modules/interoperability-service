@@ -6,7 +6,7 @@ Input (this directory):
 
 Outputs (overwritten), one directory per scaling mode:
   service_scaling/   the driver publishes raw registers and scale factors; the transforms scale
-                     (package data the matrix reads: src/interoperability/testing/cases/fake_sunspec/)
+                     (package data the matrix reads: src/presentation_service/testing/cases/fake_sunspec/)
   driver_scaling/      the driver applies scale factors (registry Transform column); the transforms do not
 
 Each holds the fake and modbus driver registries, the device configs for both interfaces, the presentation
@@ -21,12 +21,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from interoperability.discovery import ieee2030_5
-from interoperability.discovery.sunspec import discover_file, write_case
-from interoperability.testing.naming import CASES
+from presentation_service.discovery import ieee2030_5
+from presentation_service.discovery.sunspec import discover_file, write_case
+from presentation_service.testing.naming import CASES
 
 HERE = Path(__file__).resolve().parent
-# The service-scaling case is package data of interoperability.testing (the matrix reads it); driver_scaling stays here.
+# The service-scaling case is package data of presentation_service.testing (the matrix reads it); driver_scaling stays here.
 SERVICE_CASE = CASES / HERE.name / 'service_scaling'
 DEVICE_FORMAT = 'fake_sunspec_pv'
 DEVICE_TOPIC = 'devices/site1/feeder1/pv_inverter'

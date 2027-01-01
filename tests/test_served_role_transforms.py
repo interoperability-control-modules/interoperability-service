@@ -6,13 +6,13 @@ import time
 from importlib import resources
 from pathlib import Path
 
-from interoperability.discovery import ieee2030_5 as mirror_gen
-from interoperability.discovery.device_formats import dnp3_device_transforms
-from interoperability.testing.naming import CASES
+from presentation_service.discovery import ieee2030_5 as mirror_gen
+from presentation_service.discovery.device_formats import dnp3_device_transforms
+from presentation_service.testing.naming import CASES
 from icm.transforms.parser import TransformParser
 from icm.transforms.functions import immediate, MISSING
 
-TRANSFORMS = resources.files('interoperability').joinpath('transforms')
+TRANSFORMS = resources.files('presentation_service').joinpath('transforms')
 SUNSPEC_CASE = CASES / 'fake_sunspec' / 'service_scaling'
 
 
@@ -102,7 +102,7 @@ def test_immediate_reads_count_as_fields_beneath_the_list():
 
 
 def test_discovery_tools_write_served_cases(tmp_path):
-    from interoperability.discovery import dnp3 as dnp3_gen
+    from presentation_service.discovery import dnp3 as dnp3_gen
     profile = next(Path(__file__).parent.glob('integration/fake_dnp3/**/discovery.json'))
     case = json.loads(profile.read_text())
     device = dnp3_gen.DiscoveredDnp3Device(profile_name='fake', points=[dnp3_gen.DiscoveredDnp3Point(**p) for p in case['points']], notes=[])

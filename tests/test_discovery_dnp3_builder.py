@@ -4,8 +4,8 @@ from importlib import resources
 
 import pytest
 
-from interoperability.discovery import dnp3_builder as builder
-from interoperability.discovery import service as discovery_service
+from presentation_service.discovery import dnp3_builder as builder
+from presentation_service.discovery import service as discovery_service
 
 pytest.importorskip('dnp3.mesa')
 PROFILE_1547 = resources.files('dnp3.mesa') / 'data' / 'profiles' / 'mandatory_1547.json'

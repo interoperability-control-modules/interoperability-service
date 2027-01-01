@@ -18,13 +18,13 @@ from pathlib import Path
 
 import pytest
 
-from interoperability.agent import PresentationService
+from presentation_service.agent import PresentationService
 from icm.transforms.parser import TransformParser
-from interoperability.transform_registry import MAX_HOPS, TransformRegistry
+from presentation_service.transform_registry import MAX_HOPS, TransformRegistry
 
 from graph_samples import MODEL_TYPED, Sampler, leaves, merge
 
-PACKAGE = Path(__file__).resolve().parents[1] / 'src' / 'interoperability'
+PACKAGE = Path(__file__).resolve().parents[1] / 'src' / 'presentation_service'
 
 # Direct edges whose values disagree with their best alternative chain today (2026-10-24). Keys are the edge,
 # values name the hub convention at issue. Each is a strict xfail: fixing the conflict makes the test pass and
@@ -145,7 +145,7 @@ def test_direct_and_alternative_routes_agree(registry, samples, edge, request):
 
 
 def test_model_formats_can_be_registered():
-    from interoperability import field_universe
+    from presentation_service import field_universe
     name = 'test-format@9'
     try:
         field_universe.register_model_format(name, lambda: {('a', 'b'), ('c',)})

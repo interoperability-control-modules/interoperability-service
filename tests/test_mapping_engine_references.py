@@ -4,7 +4,7 @@ import logging
 
 import pytest
 
-from interoperability.mapping_engine import ResourceReferenceCycleError, UAITree
+from presentation_service.mapping_engine import ResourceReferenceCycleError, UAITree
 
 
 def canonical(uai, data_format='sunspec'):
@@ -66,7 +66,7 @@ def test_resolve_raises_on_a_cycle_instead_of_recursing():
 
 def test_dangling_alias_is_kept_and_reported(caplog):
     tree = UAITree()
-    with caplog.at_level(logging.WARNING, logger='interoperability.mapping_engine'):
+    with caplog.at_level(logging.WARNING, logger='presentation_service.mapping_engine'):
         tree.ingest_mappings([alias(('x', 'early'), ('site1', 'pv'))])      # its canonical is not here yet
     assert 'x/early does not lead to a canonical resource' in caplog.text
     assert tree.check_references() == {'cycles': [], 'dangling': [('x', 'early')]}

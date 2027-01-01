@@ -15,9 +15,9 @@ import pytest
 
 pytest.importorskip('dnp3.mesa')
 
-from interoperability.discovery import service as discovery_service  # noqa: E402
-from interoperability.discovery.dnp3 import discover_indexes, discover_profile  # noqa: E402
-from interoperability.discovery.dnp3_scan import TABLE_GROUPS, ScanResult, scan_outstation, scan_outstation_isolated  # noqa: E402
+from presentation_service.discovery import service as discovery_service  # noqa: E402
+from presentation_service.discovery.dnp3 import discover_indexes, discover_profile  # noqa: E402
+from presentation_service.discovery.dnp3_scan import TABLE_GROUPS, ScanResult, scan_outstation, scan_outstation_isolated  # noqa: E402
 
 PROFILE = resources.files('dnp3.mesa') / 'data' / 'profiles' / 'mandatory_1547.json'
 MASTER, OUTSTATION = 2, 1
@@ -83,7 +83,7 @@ def test_points_without_the_online_flag_are_listed_and_noted():
     """The IEEE 1815.2 reference outstation adds its counters without an initial update, so they carry RESTART (0x02)
     and no ONLINE until a freeze-and-clear; the driver would report them offline on every poll. The scan says so."""
     from types import SimpleNamespace
-    from interoperability.discovery.dnp3_scan import _handler_class, QUALITY_ONLINE
+    from presentation_service.discovery.dnp3_scan import _handler_class, QUALITY_ONLINE
     handler = _handler_class()()
     handler.on_analog_input([SimpleNamespace(index=537, value=4200.0, quality=QUALITY_ONLINE)], None)
     handler.on_counter([SimpleNamespace(index=0, value=0, quality=0x02), SimpleNamespace(index=1, value=0, quality=QUALITY_ONLINE | 0x02)], None)

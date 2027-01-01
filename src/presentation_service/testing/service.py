@@ -9,9 +9,9 @@ from importlib import resources
 from types import SimpleNamespace
 from unittest import mock
 
-import interoperability.agent as service_module
-from interoperability.discovery import ieee2030_5 as mirror_gen
-from interoperability.discovery.device_formats import dnp3_device_transforms, resource_mappings
+import presentation_service.agent as service_module
+from presentation_service.discovery import ieee2030_5 as mirror_gen
+from presentation_service.discovery.device_formats import dnp3_device_transforms, resource_mappings
 
 from .naming import (CLIENT_FORMAT, DEVICES, DNP3_CASE, MRID, OPENFMB_FAMILY, RTC_FORMAT, RTC_IDENTITY, RTC_UAI, SERVED_FORMAT,
                      SUNSPEC_CASE, device_topic, openfmb_alias, uai)
@@ -61,7 +61,7 @@ def start_service(config):
             pass
     with mock.patch.object(service_module.Agent, '__init__', lambda self, **kw: setattr(self, 'vip', SimpleNamespace(config=FakeConfig()))):
         service = service_module.PresentationService()
-    root = resources.files('interoperability')
+    root = resources.files('presentation_service')
     service.configure_main(None, 'NEW', {'formats': {**service._load_bundled_formats(root.joinpath('formats')), **config['formats']},
                                          'transforms': service._load_bundled_definitions(root.joinpath('transforms')) + config['transforms'],
                                          'mappings': config['mappings']})

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from interoperability.discovery import ieee2030_5
+from presentation_service.discovery import ieee2030_5
 from icm.transforms.parser import TransformParser
 
 from case_helpers import case_dir

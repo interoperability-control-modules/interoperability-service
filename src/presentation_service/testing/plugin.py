@@ -1,6 +1,6 @@
 """Pytest plugin for the in-process matrix. Opt in from a conftest at the top of the test tree:
 
-    pytest_plugins = ["interoperability.testing.plugin"]
+    pytest_plugins = ["presentation_service.testing.plugin"]
 
 It is not registered as a pytest11 entry point because it gevent-patches the test process and the ``matrix`` fixture
 pulls in the driver stack; install the ``e2e`` extra for what it needs. What it provides:
@@ -11,8 +11,8 @@ pulls in the driver stack; install the ``e2e`` extra for what it needs. What it 
 * after each test module, every protocol proxy manager the module started is stopped and forgotten
   (``GeventProtocolProxyManager.reset()``), so one module's proxies cannot answer the next one's;
 * ``matrix_options``, a module-scoped fixture to override with the module's
-  :class:`~interoperability.testing.paths.MatrixOptions` (the default is the direct writer, harness OpenFMB, no RTC);
-* ``matrix``, the module's :class:`~interoperability.testing.matrix.Matrix`, started once and closed after the
+  :class:`~presentation_service.testing.paths.MatrixOptions` (the default is the direct writer, harness OpenFMB, no RTC);
+* ``matrix``, the module's :class:`~presentation_service.testing.matrix.Matrix`, started once and closed after the
   module; skips the module when the driver stack (or, for the RTC agent, PyJulia and ``CEE_APP_PATH``) is missing.
 
 A consumer's test module then parametrizes over the paths, in their order:
