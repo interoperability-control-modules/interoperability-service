@@ -6,9 +6,9 @@ from importlib import resources
 
 import pytest
 
-from interoperability import field_universe
+from presentation_service import field_universe
 from icm.transforms.parser import FieldMap, TransformParser, path_matches
-from interoperability.transform_registry import DEFAULT_HUBS, TransformNotFoundError, TransformRegistry
+from presentation_service.transform_registry import DEFAULT_HUBS, TransformNotFoundError, TransformRegistry
 
 
 @pytest.fixture
@@ -17,7 +17,7 @@ def parser():
 
 
 def _bundled_definitions():
-    tdir = resources.files('interoperability').joinpath('transforms')
+    tdir = resources.files('presentation_service').joinpath('transforms')
     return [d for f in sorted(tdir.iterdir(), key=lambda f: f.name)
             if f.is_file() and f.name.endswith('.json') for d in json.loads(f.read_text())]
 

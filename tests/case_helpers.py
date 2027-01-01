@@ -8,6 +8,15 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 
+from presentation_service.testing.naming import CASES
+
+
+def case_dir(case: Path, mode: str) -> Path:
+    """A generated case's files in one scaling mode. The service-scaling files are package data of
+    ``presentation_service.testing`` (the matrix reads them in every repository that runs it); the driver-scaling ones and
+    the inputs of ``build_configs.py`` stay under ``tests/integration/<case>``."""
+    return CASES / Path(case).name / 'service_scaling' if mode == 'service' else Path(case) / f'{mode}_scaling'
+
 
 def rows_of(path: Path) -> list[dict]:
     with Path(path).open(newline='') as f:
@@ -25,5 +34,5 @@ def fake_driver_all_message(case: Path, mode: str, registry: str = 'fake_sunspec
         if kind in ('boolean', 'bool'):               # the fake driver's "boolean" type publishes Python bools
             return str(raw).strip().lower() in ('true', 't', '1', 'yes')
         return raw
-    return {row['volttron_point_name']: value(row) for row in rows_of(Path(case) / f'{mode}_scaling' / registry)
+    return {row['volttron_point_name']: value(row) for row in rows_of(case_dir(case, mode) / registry)
             if row['starting_value'] != ''}

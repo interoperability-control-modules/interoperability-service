@@ -4,8 +4,9 @@ Input (this directory):
   profile_mandatory_1547.json   the IEEE 1815.2 test tool's "mandatory for 1547" profile: the point set a
                                 conformant outstation implements, the offline stand-in for an integrity poll
 
-Outputs (this directory, overwritten), one sub-directory per scaling mode:
-  transform_scaling/   the driver publishes raw counts; the transforms apply the profile multipliers
+Outputs (overwritten), one directory per scaling mode:
+  service_scaling/   the driver publishes raw counts; the transforms apply the profile multipliers
+                     (package data the matrix reads: src/presentation_service/testing/cases/fake_dnp3/)
   driver_scaling/      the driver applies them (registry Transform / Scaling columns); the transforms do not
 
 Each holds the fake and dnp3 driver registries, device configs for both interfaces, the presentation service
@@ -18,9 +19,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from interoperability.discovery.dnp3 import discover_profile, write_case
+from presentation_service.discovery.dnp3 import discover_profile, write_case
+from presentation_service.testing.naming import CASES
 
 HERE = Path(__file__).resolve().parent
+# The service-scaling case is package data of presentation_service.testing (the matrix reads it); driver_scaling stays here.
+SERVICE_CASE = CASES / HERE.name / 'service_scaling'
 DEVICE_FORMAT = 'fake_dnp3_der'
 DEVICE_TOPIC = 'devices/site1/feeder1/der'
 UAI = ['site1', 'der']
@@ -35,10 +39,14 @@ ALIASES = {
 }
 
 
+def out_dir(scaling: str) -> Path:
+    return SERVICE_CASE if scaling == 'service' else HERE / f'{scaling}_scaling'
+
+
 def main() -> None:
     device = discover_profile(HERE / 'profile_mandatory_1547.json')
-    for scaling in ('transform', 'driver'):
-        written = write_case(device, HERE / f'{scaling}_scaling', device_format=DEVICE_FORMAT, device_topic=DEVICE_TOPIC,
+    for scaling in ('service', 'driver'):
+        written = write_case(device, out_dir(scaling), device_format=DEVICE_FORMAT, device_topic=DEVICE_TOPIC,
                              uai=UAI, scaling=scaling, alias_formats=ALIASES)
         print(f'{scaling} scaling: {len(written)} files under {written["presentation_config"].parent}')
     print(f'{device.profile_name}: {len(device.points)} points')

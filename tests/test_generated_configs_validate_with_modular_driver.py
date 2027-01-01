@@ -15,6 +15,8 @@ from pathlib import Path
 
 import pytest
 
+from case_helpers import case_dir
+
 CASES = Path(__file__).parent / 'integration'
 DRIVERS = Path(os.environ.get('VOLTTRON_MODULAR_DRIVERS') or '')
 if not os.environ.get('VOLTTRON_MODULAR_DRIVERS') or not DRIVERS.is_dir():
@@ -46,9 +48,9 @@ def _classes(driver: str):
     ('fake_sunspec', 'fake_sunspec_pv', 'fake'), ('fake_sunspec', 'fake_sunspec_pv', 'modbus'),
     ('fake_dnp3', 'fake_dnp3_der', 'fake'), ('fake_dnp3', 'fake_dnp3_der', 'dnp3'),
     ('fake_sunspec', 'fake_sunspec_pv_sep2', 'ieee2030_5')])
-@pytest.mark.parametrize('mode', ['transform', 'driver'])
+@pytest.mark.parametrize('mode', ['service', 'driver'])
 def test_generated_configs_validate(case, stem, driver, mode):
-    out = CASES / case / f'{mode}_scaling'
+    out = case_dir(CASES / case, mode)
     point_cls, remote_cls = _classes(driver)
     device = json.loads((out / f'{stem}.{driver}.device.json').read_text())
     remote = device.pop('remote_config')

@@ -1,0 +1,1046 @@
+[
+  {
+    "input_format": "61850",
+    "output_format": "openfmb.ess",
+    "pattern": {
+      "essReading": {
+        "readingMMXU": {
+          "W": {
+            "net": {
+              "cVal": {
+                "mag": "transform[MMXU, TotW]()"
+              }
+            }
+          },
+          "VAr": {
+            "net": {
+              "cVal": {
+                "mag": "transform[MMXU, TotVAr]()"
+              }
+            }
+          },
+          "VA": {
+            "net": {
+              "cVal": {
+                "mag": "transform[MMXU, TotVA]()"
+              }
+            }
+          },
+          "PF": {
+            "net": {
+              "cVal": {
+                "mag": "transform[MMXU, TotPF]()"
+              }
+            }
+          },
+          "Hz": {
+            "mag": "transform[MMXU, Hz]()"
+          },
+          "PhV": {
+            "phsA": {
+              "cVal": {
+                "mag": "transform[MMXU, PhV, phsA, mag]()"
+              }
+            },
+            "phsB": {
+              "cVal": {
+                "mag": "transform[MMXU, PhV, phsB, mag]()"
+              }
+            },
+            "phsC": {
+              "cVal": {
+                "mag": "transform[MMXU, PhV, phsC, mag]()"
+              }
+            }
+          },
+          "PPV": {
+            "phsAB": {
+              "cVal": {
+                "mag": "transform[MMXU, PPV, phsAB, mag]()"
+              }
+            },
+            "phsBC": {
+              "cVal": {
+                "mag": "transform[MMXU, PPV, phsBC, mag]()"
+              }
+            },
+            "phsCA": {
+              "cVal": {
+                "mag": "transform[MMXU, PPV, phsCA, mag]()"
+              }
+            }
+          },
+          "A": {
+            "phsA": {
+              "cVal": {
+                "mag": "transform[MMXU, A, phsA, mag]()"
+              }
+            },
+            "phsB": {
+              "cVal": {
+                "mag": "transform[MMXU, A, phsB, mag]()"
+              }
+            },
+            "phsC": {
+              "cVal": {
+                "mag": "transform[MMXU, A, phsC, mag]()"
+              }
+            }
+          }
+        }
+      },
+      "essStatus": {
+        "essStatusZBAT": {
+          "Soc": {
+            "mag": "transform[DSTO, UseSocPct]()"
+          },
+          "SoH": {
+            "mag": "transform[DSTO, 'x-SoH']()"
+          },
+          "WHAvail": {
+            "mag": "transform[DSTO, SocWh]()"
+          },
+          "GriMod": {
+            "setVal": "transform[DINV, GriMod]()"
+          },
+          "BatSt": {
+            "stVal": "transform[DBAT, BatSt]()"
+          },
+          "Stdby": {
+            "stVal": "transform[DINV, Stdby]()"
+          }
+        },
+        "essStatusZGEN": {
+          "eSSEventAndStatusZGEN": {
+            "Alrm": {
+              "value": "transform[CALH, GrAlm]()"
+            },
+            "GnSynSt": {
+              "stVal": "transform[DGEN, GnSynSt]()"
+            },
+            "EmgStop": {
+              "stVal": "transform[DGEN, 'x-EmgStop']()"
+            }
+          }
+        }
+      },
+      "essCapability": {
+        "essCapabilityRatings": {
+          "sourceCapabilityRatings": {
+            "WMaxRtg": {
+              "setMag": "transform[DGEN, WMaxRtg]()"
+            },
+            "WOvrExtRtg": {
+              "setMag": "transform[DGEN, WOvPFRtg]()"
+            },
+            "WOvrExtRtgPF": {
+              "setMag": "transform[DGEN, OvPFRtg]()"
+            },
+            "WUndExtRtg": {
+              "setMag": "transform[DGEN, WUnPFRtg]()"
+            },
+            "WUndExtRtgPF": {
+              "setMag": "transform[DGEN, UnPFRtg]()"
+            },
+            "VAMaxRtg": {
+              "setMag": "transform[DGEN, VAMaxRtg]()"
+            },
+            "NorOpCatRtg": "transform[DGEN, 'x-Ieee1547CatNorm']()",
+            "AbnOpCatRtg": "transform[DGEN, 'x-Ieee1547CatAbn']()",
+            "VarMaxInjRtg": {
+              "setMag": "transform[DGEN, AvarMaxRtg]()"
+            },
+            "VarMaxAbsRtg": {
+              "setMag": "transform[DGEN, IvarMaxRtg]()"
+            },
+            "VMaxRtg": {
+              "setMag": "transform[DGEN, VMaxRtg]()"
+            },
+            "VMinRtg": {
+              "setMag": "transform[DGEN, VMinRtg]()"
+            },
+            "AMaxRtg": {
+              "setMag": "transform[DGEN, AMaxRtg]()"
+            },
+            "ReactSusceptRtg": {
+              "setMag": "transform[DGEN, SuscRtg]()"
+            },
+            "VNomRtg": {
+              "setMag": "transform[DECP, VRtg]()"
+            },
+            "FreqNomRtg": {
+              "setMag": "transform[DGEN, HzNomRtg]()"
+            }
+          },
+          "WHRtg": {
+            "setMag": "transform[DSTO, WhRtg]()"
+          },
+          "WChaRteMaxRtg": {
+            "setMag": "transform[DSTO, ChaWMaxRtg]()"
+          },
+          "VAChaRteMaxRtg": {
+            "setMag": "transform[DSTO, ChaVAMaxRtg]()"
+          },
+          "WDisChaRteMaxRtg": {
+            "setMag": "transform[DSTO, DschWMaxRtg]()"
+          },
+          "VADisChaRteMaxRtg": {
+            "setMag": "transform[DSTO, DschVAMaxRtg]()"
+          }
+        },
+        "essCapabilityConfiguration": {
+          "sourceCapabilityConfiguration": {
+            "WMax": {
+              "setMag": "transform[DGEN, WMax]()"
+            },
+            "VAMax": {
+              "setMag": "transform[DGEN, VAMax]()"
+            },
+            "VMax": {
+              "setMag": "transform[DGEN, VMax]()"
+            },
+            "VMin": {
+              "setMag": "transform[DGEN, VMin]()"
+            }
+          }
+        },
+        "nameplateValue": {
+          "vendor": "transform[LPHD, PhyNam, vendor]()",
+          "model": "transform[LPHD, PhyNam, model]()",
+          "sernum": "transform[LPHD, PhyNam, serNum]()",
+          "swRev": "transform[LPHD, PhyNam, swRev]()"
+        }
+      },
+      "essControl": {
+        "essControlFSCC": {
+          "essControlScheduleFSCH": {
+            "ValDCSG": {
+              "crvPts[#] immediate": {
+                "#": "transform(as_list())",
+                "control": {
+                  "voltVarOperation": {
+                    "vVarParameter": {
+                      "modEna": "transform[#, DVVR, Mod]()",
+                      "VRef": "transform[#, DVVR, VRefSpt]()",
+                      "VRefAdjEna": "transform[#, DVVR, VRefAdjEna]()",
+                      "VRefTmms": {
+                        "setVal": "transform[#, DVVR, VRefTmms]()"
+                      },
+                      "OplTmmsMax": {
+                        "seconds": "transform[#, DVVR, OplTmsMax](whole_seconds())",
+                        "nanoseconds": "transform[#, DVVR, OplTmsMax](nanoseconds())"
+                      }
+                    },
+                    "crvPts[#]": {
+                      "#": "transform[#, DVVR, VVArCrv, crvPts]()",
+                      "voltVal": "transform[#, xVal]()",
+                      "varVal": "transform[#, yVal]()"
+                    }
+                  },
+                  "voltWOperation": {
+                    "voltWParameter": {
+                      "modEna": "transform[#, DVWC, Mod]()",
+                      "OplTmmsMax": {
+                        "seconds": "transform[#, DVWC, OplTmsMax](whole_seconds())",
+                        "nanoseconds": "transform[#, DVWC, OplTmsMax](nanoseconds())"
+                      }
+                    },
+                    "crvPts[#]": {
+                      "#": "transform[#, DVWC, VWCrv, crvPts]()",
+                      "voltVal": "transform[#, xVal]()",
+                      "wVal": "transform[#, yVal]()"
+                    }
+                  },
+                  "wVarOperation": {
+                    "wVarParameter": {
+                      "modEna": "transform[#, DWVR, Mod]()"
+                    },
+                    "crvPts[#]": {
+                      "#": "transform[#, DWVR, WVArCrv, crvPts]()",
+                      "wVal": "transform[#, xVal]()",
+                      "varVal": "transform[#, yVal]()"
+                    }
+                  },
+                  "hzWOperation": {
+                    "overHzWPt": {
+                      "deadbandHzVal": "transform[#, DHFW, HzStr](minus(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))))",
+                      "slopeVal": "transform[#, DHFW, WGra](from_percent_of(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), reciprocal())"
+                    },
+                    "overHzWParameter": {
+                      "modEna": "transform[#, DHFW, Mod]()",
+                      "OplTmmsMax": {
+                        "seconds": "transform[#, DHFW, OplTmsMax](whole_seconds())",
+                        "nanoseconds": "transform[#, DHFW, OplTmsMax](nanoseconds())"
+                      }
+                    },
+                    "underHzWPt": {
+                      "deadbandHzVal": "transform[#, DLFW, HzStr](minus(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), negate())",
+                      "slopeVal": "transform[#, DLFW, WGra](from_percent_of(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), reciprocal())"
+                    },
+                    "underHzWParameter": {
+                      "modEna": "transform[#, DLFW, Mod]()",
+                      "OplTmmsMax": {
+                        "seconds": "transform[#, DLFW, OplTmsMax](whole_seconds())",
+                        "nanoseconds": "transform[#, DLFW, OplTmsMax](nanoseconds())"
+                      }
+                    }
+                  },
+                  "pFOperation": {
+                    "pFParameter": {
+                      "modEna": "transform[#, DFPF, Mod]()",
+                      "pFGnTgtMxVal": "transform[#, DFPF, PFGnTgtSpt]()",
+                      "pFExtSet": "transform[#, DFPF, PFGnExtQud]()"
+                    }
+                  },
+                  "vArOperation": {
+                    "modEna": "transform[#, DVAR, Mod]()",
+                    "varParameter": {
+                      "varTgtSpt": "transform[#, DVAR, VArTgtSpt]()"
+                    }
+                  },
+                  "wOperation": {
+                    "modEna": "transform[#, DWGC, Mod]()",
+                    "wParameter": {
+                      "wSpt": "transform[#, DWGC, WSpt]()"
+                    }
+                  },
+                  "limitWOperation": {
+                    "maxLimParameter": {
+                      "modEna": "transform[#, DWMX, Mod]()"
+                    },
+                    "wMaxSptVal": "transform[#, DWMX, WMaxSpt]()",
+                    "minLimParameter": {
+                      "modEna": "transform[#, DWMN, Mod]()"
+                    },
+                    "wMinSptVal": "transform[#, DWMN, WMinSpt]()"
+                  },
+                  "enterServiceOperation": {
+                    "rtnSrvAuto": "transform[#, DCTE, RtnSvcAuth]()",
+                    "vHiLim": "transform[#, DCTE, VHiLim]()",
+                    "vLoLim": "transform[#, DCTE, VLoLim]()",
+                    "hzHiLim": "transform[#, DCTE, HzHiLim]()",
+                    "hzLoLim": "transform[#, DCTE, HzLoLim]()",
+                    "enterServiceParameter": {
+                      "rtnDlTmms": {
+                        "setVal": "transform[#, DCTE, RtnDlTmms]()"
+                      },
+                      "rndDlTmms": {
+                        "setVal": "transform[#, DCTE, 'x-RtnRndTmms']()"
+                      },
+                      "rtnRmpTmms": {
+                        "setVal": "transform[#, DCTE, RtnRmpTmms]()"
+                      }
+                    }
+                  },
+                  "tmVoltTripOperation": {
+                    "overCrvPts[#]": {
+                      "#": "transform[#, PTOV1, TmVChr, crvPts]()",
+                      "voltVal": "transform[#, xVal]()",
+                      "tmVal": {
+                        "seconds": "transform[#, yVal](whole_seconds())",
+                        "nanoseconds": "transform[#, yVal](nanoseconds())"
+                      }
+                    },
+                    "underCrvPts[#]": {
+                      "#": "transform[#, PTUV1, TmVChr, crvPts]()",
+                      "voltVal": "transform[#, xVal]()",
+                      "tmVal": {
+                        "seconds": "transform[#, yVal](whole_seconds())",
+                        "nanoseconds": "transform[#, yVal](nanoseconds())"
+                      }
+                    }
+                  },
+                  "tmHzTripOperation": {
+                    "overCrvPts[#]": {
+                      "#": "transform[#, PTOF1, 'x-TmHzChr', crvPts]()",
+                      "hzVal": "transform[#, xVal]()",
+                      "tmVal": {
+                        "seconds": "transform[#, yVal](whole_seconds())",
+                        "nanoseconds": "transform[#, yVal](nanoseconds())"
+                      }
+                    },
+                    "underCrvPts[#]": {
+                      "#": "transform[#, PTUF1, 'x-TmHzChr', crvPts]()",
+                      "hzVal": "transform[#, xVal]()",
+                      "tmVal": {
+                        "seconds": "transform[#, yVal](whole_seconds())",
+                        "nanoseconds": "transform[#, yVal](nanoseconds())"
+                      }
+                    }
+                  }
+                }
+              },
+              "crvPts[#] scheduled": {
+                "#": "transform[FSCH, 'x-SchdEntr']()",
+                "startTime": {
+                  "seconds": "transform[#, StrTm]()"
+                },
+                "control": {
+                  "voltVarOperation": {
+                    "vVarParameter": {
+                      "modEna": "transform[#, DVVR, Mod]()",
+                      "VRef": "transform[#, DVVR, VRefSpt]()",
+                      "VRefAdjEna": "transform[#, DVVR, VRefAdjEna]()",
+                      "VRefTmms": {
+                        "setVal": "transform[#, DVVR, VRefTmms]()"
+                      },
+                      "OplTmmsMax": {
+                        "seconds": "transform[#, DVVR, OplTmsMax](whole_seconds())",
+                        "nanoseconds": "transform[#, DVVR, OplTmsMax](nanoseconds())"
+                      }
+                    },
+                    "crvPts[#]": {
+                      "#": "transform[#, DVVR, VVArCrv, crvPts]()",
+                      "voltVal": "transform[#, xVal]()",
+                      "varVal": "transform[#, yVal]()"
+                    }
+                  },
+                  "voltWOperation": {
+                    "voltWParameter": {
+                      "modEna": "transform[#, DVWC, Mod]()",
+                      "OplTmmsMax": {
+                        "seconds": "transform[#, DVWC, OplTmsMax](whole_seconds())",
+                        "nanoseconds": "transform[#, DVWC, OplTmsMax](nanoseconds())"
+                      }
+                    },
+                    "crvPts[#]": {
+                      "#": "transform[#, DVWC, VWCrv, crvPts]()",
+                      "voltVal": "transform[#, xVal]()",
+                      "wVal": "transform[#, yVal]()"
+                    }
+                  },
+                  "wVarOperation": {
+                    "wVarParameter": {
+                      "modEna": "transform[#, DWVR, Mod]()"
+                    },
+                    "crvPts[#]": {
+                      "#": "transform[#, DWVR, WVArCrv, crvPts]()",
+                      "wVal": "transform[#, xVal]()",
+                      "varVal": "transform[#, yVal]()"
+                    }
+                  },
+                  "hzWOperation": {
+                    "overHzWPt": {
+                      "deadbandHzVal": "transform[#, DHFW, HzStr](minus(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))))",
+                      "slopeVal": "transform[#, DHFW, WGra](from_percent_of(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), reciprocal())"
+                    },
+                    "overHzWParameter": {
+                      "modEna": "transform[#, DHFW, Mod]()",
+                      "OplTmmsMax": {
+                        "seconds": "transform[#, DHFW, OplTmsMax](whole_seconds())",
+                        "nanoseconds": "transform[#, DHFW, OplTmsMax](nanoseconds())"
+                      }
+                    },
+                    "underHzWPt": {
+                      "deadbandHzVal": "transform[#, DLFW, HzStr](minus(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), negate())",
+                      "slopeVal": "transform[#, DLFW, WGra](from_percent_of(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), reciprocal())"
+                    },
+                    "underHzWParameter": {
+                      "modEna": "transform[#, DLFW, Mod]()",
+                      "OplTmmsMax": {
+                        "seconds": "transform[#, DLFW, OplTmsMax](whole_seconds())",
+                        "nanoseconds": "transform[#, DLFW, OplTmsMax](nanoseconds())"
+                      }
+                    }
+                  },
+                  "pFOperation": {
+                    "pFParameter": {
+                      "modEna": "transform[#, DFPF, Mod]()",
+                      "pFGnTgtMxVal": "transform[#, DFPF, PFGnTgtSpt]()",
+                      "pFExtSet": "transform[#, DFPF, PFGnExtQud]()"
+                    }
+                  },
+                  "vArOperation": {
+                    "modEna": "transform[#, DVAR, Mod]()",
+                    "varParameter": {
+                      "varTgtSpt": "transform[#, DVAR, VArTgtSpt]()"
+                    }
+                  },
+                  "wOperation": {
+                    "modEna": "transform[#, DWGC, Mod]()",
+                    "wParameter": {
+                      "wSpt": "transform[#, DWGC, WSpt]()"
+                    }
+                  },
+                  "limitWOperation": {
+                    "maxLimParameter": {
+                      "modEna": "transform[#, DWMX, Mod]()"
+                    },
+                    "wMaxSptVal": "transform[#, DWMX, WMaxSpt]()",
+                    "minLimParameter": {
+                      "modEna": "transform[#, DWMN, Mod]()"
+                    },
+                    "wMinSptVal": "transform[#, DWMN, WMinSpt]()"
+                  },
+                  "enterServiceOperation": {
+                    "rtnSrvAuto": "transform[#, DCTE, RtnSvcAuth]()",
+                    "vHiLim": "transform[#, DCTE, VHiLim]()",
+                    "vLoLim": "transform[#, DCTE, VLoLim]()",
+                    "hzHiLim": "transform[#, DCTE, HzHiLim]()",
+                    "hzLoLim": "transform[#, DCTE, HzLoLim]()",
+                    "enterServiceParameter": {
+                      "rtnDlTmms": {
+                        "setVal": "transform[#, DCTE, RtnDlTmms]()"
+                      },
+                      "rndDlTmms": {
+                        "setVal": "transform[#, DCTE, 'x-RtnRndTmms']()"
+                      },
+                      "rtnRmpTmms": {
+                        "setVal": "transform[#, DCTE, RtnRmpTmms]()"
+                      }
+                    }
+                  },
+                  "tmVoltTripOperation": {
+                    "overCrvPts[#]": {
+                      "#": "transform[#, PTOV1, TmVChr, crvPts]()",
+                      "voltVal": "transform[#, xVal]()",
+                      "tmVal": {
+                        "seconds": "transform[#, yVal](whole_seconds())",
+                        "nanoseconds": "transform[#, yVal](nanoseconds())"
+                      }
+                    },
+                    "underCrvPts[#]": {
+                      "#": "transform[#, PTUV1, TmVChr, crvPts]()",
+                      "voltVal": "transform[#, xVal]()",
+                      "tmVal": {
+                        "seconds": "transform[#, yVal](whole_seconds())",
+                        "nanoseconds": "transform[#, yVal](nanoseconds())"
+                      }
+                    }
+                  },
+                  "tmHzTripOperation": {
+                    "overCrvPts[#]": {
+                      "#": "transform[#, PTOF1, 'x-TmHzChr', crvPts]()",
+                      "hzVal": "transform[#, xVal]()",
+                      "tmVal": {
+                        "seconds": "transform[#, yVal](whole_seconds())",
+                        "nanoseconds": "transform[#, yVal](nanoseconds())"
+                      }
+                    },
+                    "underCrvPts[#]": {
+                      "#": "transform[#, PTUF1, 'x-TmHzChr', crvPts]()",
+                      "hzVal": "transform[#, xVal]()",
+                      "tmVal": {
+                        "seconds": "transform[#, yVal](whole_seconds())",
+                        "nanoseconds": "transform[#, yVal](nanoseconds())"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "input_format": "61850",
+    "output_format": "openfmb.solar",
+    "pattern": {
+      "solarReading": {
+        "readingMMXU": {
+          "W": {
+            "net": {
+              "cVal": {
+                "mag": "transform[MMXU, TotW]()"
+              }
+            }
+          },
+          "VAr": {
+            "net": {
+              "cVal": {
+                "mag": "transform[MMXU, TotVAr]()"
+              }
+            }
+          },
+          "VA": {
+            "net": {
+              "cVal": {
+                "mag": "transform[MMXU, TotVA]()"
+              }
+            }
+          },
+          "PF": {
+            "net": {
+              "cVal": {
+                "mag": "transform[MMXU, TotPF]()"
+              }
+            }
+          },
+          "Hz": {
+            "mag": "transform[MMXU, Hz]()"
+          },
+          "PhV": {
+            "phsA": {
+              "cVal": {
+                "mag": "transform[MMXU, PhV, phsA, mag]()"
+              }
+            },
+            "phsB": {
+              "cVal": {
+                "mag": "transform[MMXU, PhV, phsB, mag]()"
+              }
+            },
+            "phsC": {
+              "cVal": {
+                "mag": "transform[MMXU, PhV, phsC, mag]()"
+              }
+            }
+          },
+          "PPV": {
+            "phsAB": {
+              "cVal": {
+                "mag": "transform[MMXU, PPV, phsAB, mag]()"
+              }
+            },
+            "phsBC": {
+              "cVal": {
+                "mag": "transform[MMXU, PPV, phsBC, mag]()"
+              }
+            },
+            "phsCA": {
+              "cVal": {
+                "mag": "transform[MMXU, PPV, phsCA, mag]()"
+              }
+            }
+          },
+          "A": {
+            "phsA": {
+              "cVal": {
+                "mag": "transform[MMXU, A, phsA, mag]()"
+              }
+            },
+            "phsB": {
+              "cVal": {
+                "mag": "transform[MMXU, A, phsB, mag]()"
+              }
+            },
+            "phsC": {
+              "cVal": {
+                "mag": "transform[MMXU, A, phsC, mag]()"
+              }
+            }
+          }
+        }
+      },
+      "solarStatus": {
+        "solarStatusZGEN": {
+          "solarEventAndStatusZGEN": {
+            "OperatingState": {
+              "value": "transform[DGEN, DEROpSt](map(1, 'OperatingStateKind_disconnected_and_standby', 2, 'OperatingStateKind_starting_and_synchronizing', 3, 'OperatingStateKind_disconnected_and_available', 4, 'OperatingStateKind_disconnected_and_authorized', 5, 'OperatingStateKind_starting_and_synchronizing', 6, 'OperatingStateKind_connected_and_generating', 7, 'OperatingStateKind_stopping', 8, 'OperatingStateKind_stopping', 9, 'OperatingStateKind_disconnected_and_blocked', 10, 'OperatingStateKind_disconnected_and_in_maintenance', 11, 'OperatingStateKind_failed'))"
+            },
+            "GridConnectionState": {
+              "value": "transform[DGEN, GnOpSt]()"
+            },
+            "Alrm": {
+              "value": "transform[CALH, GrAlm]()"
+            },
+            "GnSynSt": {
+              "stVal": "transform[DGEN, GnSynSt]()"
+            },
+            "EmgStop": {
+              "stVal": "transform[DGEN, 'x-EmgStop']()"
+            }
+          },
+          "GriMod": {
+            "setVal": "transform[DINV, GriMod]()"
+          }
+        }
+      },
+      "solarCapability": {
+        "solarCapabilityRatings": {
+          "sourceCapabilityRatings": {
+            "WMaxRtg": {
+              "setMag": "transform[DGEN, WMaxRtg]()"
+            },
+            "WOvrExtRtg": {
+              "setMag": "transform[DGEN, WOvPFRtg]()"
+            },
+            "WOvrExtRtgPF": {
+              "setMag": "transform[DGEN, OvPFRtg]()"
+            },
+            "WUndExtRtg": {
+              "setMag": "transform[DGEN, WUnPFRtg]()"
+            },
+            "WUndExtRtgPF": {
+              "setMag": "transform[DGEN, UnPFRtg]()"
+            },
+            "VAMaxRtg": {
+              "setMag": "transform[DGEN, VAMaxRtg]()"
+            },
+            "NorOpCatRtg": "transform[DGEN, 'x-Ieee1547CatNorm']()",
+            "AbnOpCatRtg": "transform[DGEN, 'x-Ieee1547CatAbn']()",
+            "VarMaxInjRtg": {
+              "setMag": "transform[DGEN, AvarMaxRtg]()"
+            },
+            "VarMaxAbsRtg": {
+              "setMag": "transform[DGEN, IvarMaxRtg]()"
+            },
+            "VMaxRtg": {
+              "setMag": "transform[DGEN, VMaxRtg]()"
+            },
+            "VMinRtg": {
+              "setMag": "transform[DGEN, VMinRtg]()"
+            },
+            "AMaxRtg": {
+              "setMag": "transform[DGEN, AMaxRtg]()"
+            },
+            "ReactSusceptRtg": {
+              "setMag": "transform[DGEN, SuscRtg]()"
+            },
+            "VNomRtg": {
+              "setMag": "transform[DECP, VRtg]()"
+            },
+            "FreqNomRtg": {
+              "setMag": "transform[DGEN, HzNomRtg]()"
+            }
+          }
+        },
+        "solarCapabilityConfiguration": {
+          "sourceCapabilityConfiguration": {
+            "WMax": {
+              "setMag": "transform[DGEN, WMax]()"
+            },
+            "VAMax": {
+              "setMag": "transform[DGEN, VAMax]()"
+            },
+            "VMax": {
+              "setMag": "transform[DGEN, VMax]()"
+            },
+            "VMin": {
+              "setMag": "transform[DGEN, VMin]()"
+            }
+          }
+        },
+        "nameplateValue": {
+          "vendor": "transform[LPHD, PhyNam, vendor]()",
+          "model": "transform[LPHD, PhyNam, model]()",
+          "sernum": "transform[LPHD, PhyNam, serNum]()",
+          "swRev": "transform[LPHD, PhyNam, swRev]()"
+        }
+      },
+      "solarControl": {
+        "solarControlFSCC": {
+          "SolarControlScheduleFSCH": {
+            "ValDCSG": {
+              "crvPts[#] immediate": {
+                "#": "transform(as_list())",
+                "control": {
+                  "voltVarOperation": {
+                    "vVarParameter": {
+                      "modEna": "transform[#, DVVR, Mod]()",
+                      "VRef": "transform[#, DVVR, VRefSpt]()",
+                      "VRefAdjEna": "transform[#, DVVR, VRefAdjEna]()",
+                      "VRefTmms": {
+                        "setVal": "transform[#, DVVR, VRefTmms]()"
+                      },
+                      "OplTmmsMax": {
+                        "seconds": "transform[#, DVVR, OplTmsMax](whole_seconds())",
+                        "nanoseconds": "transform[#, DVVR, OplTmsMax](nanoseconds())"
+                      }
+                    },
+                    "crvPts[#]": {
+                      "#": "transform[#, DVVR, VVArCrv, crvPts]()",
+                      "voltVal": "transform[#, xVal]()",
+                      "varVal": "transform[#, yVal]()"
+                    }
+                  },
+                  "voltWOperation": {
+                    "voltWParameter": {
+                      "modEna": "transform[#, DVWC, Mod]()",
+                      "OplTmmsMax": {
+                        "seconds": "transform[#, DVWC, OplTmsMax](whole_seconds())",
+                        "nanoseconds": "transform[#, DVWC, OplTmsMax](nanoseconds())"
+                      }
+                    },
+                    "crvPts[#]": {
+                      "#": "transform[#, DVWC, VWCrv, crvPts]()",
+                      "voltVal": "transform[#, xVal]()",
+                      "wVal": "transform[#, yVal]()"
+                    }
+                  },
+                  "wVarOperation": {
+                    "wVarParameter": {
+                      "modEna": "transform[#, DWVR, Mod]()"
+                    },
+                    "crvPts[#]": {
+                      "#": "transform[#, DWVR, WVArCrv, crvPts]()",
+                      "wVal": "transform[#, xVal]()",
+                      "varVal": "transform[#, yVal]()"
+                    }
+                  },
+                  "hzWOperation": {
+                    "overHzWPt": {
+                      "deadbandHzVal": "transform[#, DHFW, HzStr](minus(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))))",
+                      "slopeVal": "transform[#, DHFW, WGra](from_percent_of(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), reciprocal())"
+                    },
+                    "overHzWParameter": {
+                      "modEna": "transform[#, DHFW, Mod]()",
+                      "OplTmmsMax": {
+                        "seconds": "transform[#, DHFW, OplTmsMax](whole_seconds())",
+                        "nanoseconds": "transform[#, DHFW, OplTmsMax](nanoseconds())"
+                      }
+                    },
+                    "underHzWPt": {
+                      "deadbandHzVal": "transform[#, DLFW, HzStr](minus(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), negate())",
+                      "slopeVal": "transform[#, DLFW, WGra](from_percent_of(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), reciprocal())"
+                    },
+                    "underHzWParameter": {
+                      "modEna": "transform[#, DLFW, Mod]()",
+                      "OplTmmsMax": {
+                        "seconds": "transform[#, DLFW, OplTmsMax](whole_seconds())",
+                        "nanoseconds": "transform[#, DLFW, OplTmsMax](nanoseconds())"
+                      }
+                    }
+                  },
+                  "pFOperation": {
+                    "pFParameter": {
+                      "modEna": "transform[#, DFPF, Mod]()",
+                      "pFGnTgtMxVal": "transform[#, DFPF, PFGnTgtSpt]()",
+                      "pFExtSet": "transform[#, DFPF, PFGnExtQud]()"
+                    }
+                  },
+                  "vArOperation": {
+                    "modEna": "transform[#, DVAR, Mod]()",
+                    "varParameter": {
+                      "varTgtSpt": "transform[#, DVAR, VArTgtSpt]()"
+                    }
+                  },
+                  "wOperation": {
+                    "modEna": "transform[#, DWGC, Mod]()",
+                    "wParameter": {
+                      "wSpt": "transform[#, DWGC, WSpt]()"
+                    }
+                  },
+                  "limitWOperation": {
+                    "maxLimParameter": {
+                      "modEna": "transform[#, DWMX, Mod]()"
+                    },
+                    "wMaxSptVal": "transform[#, DWMX, WMaxSpt]()",
+                    "minLimParameter": {
+                      "modEna": "transform[#, DWMN, Mod]()"
+                    },
+                    "wMinSptVal": "transform[#, DWMN, WMinSpt]()"
+                  },
+                  "enterServiceOperation": {
+                    "rtnSrvAuto": "transform[#, DCTE, RtnSvcAuth]()",
+                    "vHiLim": "transform[#, DCTE, VHiLim]()",
+                    "vLoLim": "transform[#, DCTE, VLoLim]()",
+                    "hzHiLim": "transform[#, DCTE, HzHiLim]()",
+                    "hzLoLim": "transform[#, DCTE, HzLoLim]()",
+                    "enterServiceParameter": {
+                      "rtnDlTmms": {
+                        "setVal": "transform[#, DCTE, RtnDlTmms]()"
+                      },
+                      "rndDlTmms": {
+                        "setVal": "transform[#, DCTE, 'x-RtnRndTmms']()"
+                      },
+                      "rtnRmpTmms": {
+                        "setVal": "transform[#, DCTE, RtnRmpTmms]()"
+                      }
+                    }
+                  },
+                  "tmVoltTripOperation": {
+                    "overCrvPts[#]": {
+                      "#": "transform[#, PTOV1, TmVChr, crvPts]()",
+                      "voltVal": "transform[#, xVal]()",
+                      "tmVal": {
+                        "seconds": "transform[#, yVal](whole_seconds())",
+                        "nanoseconds": "transform[#, yVal](nanoseconds())"
+                      }
+                    },
+                    "underCrvPts[#]": {
+                      "#": "transform[#, PTUV1, TmVChr, crvPts]()",
+                      "voltVal": "transform[#, xVal]()",
+                      "tmVal": {
+                        "seconds": "transform[#, yVal](whole_seconds())",
+                        "nanoseconds": "transform[#, yVal](nanoseconds())"
+                      }
+                    }
+                  },
+                  "tmHzTripOperation": {
+                    "overCrvPts[#]": {
+                      "#": "transform[#, PTOF1, 'x-TmHzChr', crvPts]()",
+                      "hzVal": "transform[#, xVal]()",
+                      "tmVal": {
+                        "seconds": "transform[#, yVal](whole_seconds())",
+                        "nanoseconds": "transform[#, yVal](nanoseconds())"
+                      }
+                    },
+                    "underCrvPts[#]": {
+                      "#": "transform[#, PTUF1, 'x-TmHzChr', crvPts]()",
+                      "hzVal": "transform[#, xVal]()",
+                      "tmVal": {
+                        "seconds": "transform[#, yVal](whole_seconds())",
+                        "nanoseconds": "transform[#, yVal](nanoseconds())"
+                      }
+                    }
+                  }
+                }
+              },
+              "crvPts[#] scheduled": {
+                "#": "transform[FSCH, 'x-SchdEntr']()",
+                "startTime": {
+                  "seconds": "transform[#, StrTm]()"
+                },
+                "control": {
+                  "voltVarOperation": {
+                    "vVarParameter": {
+                      "modEna": "transform[#, DVVR, Mod]()",
+                      "VRef": "transform[#, DVVR, VRefSpt]()",
+                      "VRefAdjEna": "transform[#, DVVR, VRefAdjEna]()",
+                      "VRefTmms": {
+                        "setVal": "transform[#, DVVR, VRefTmms]()"
+                      },
+                      "OplTmmsMax": {
+                        "seconds": "transform[#, DVVR, OplTmsMax](whole_seconds())",
+                        "nanoseconds": "transform[#, DVVR, OplTmsMax](nanoseconds())"
+                      }
+                    },
+                    "crvPts[#]": {
+                      "#": "transform[#, DVVR, VVArCrv, crvPts]()",
+                      "voltVal": "transform[#, xVal]()",
+                      "varVal": "transform[#, yVal]()"
+                    }
+                  },
+                  "voltWOperation": {
+                    "voltWParameter": {
+                      "modEna": "transform[#, DVWC, Mod]()",
+                      "OplTmmsMax": {
+                        "seconds": "transform[#, DVWC, OplTmsMax](whole_seconds())",
+                        "nanoseconds": "transform[#, DVWC, OplTmsMax](nanoseconds())"
+                      }
+                    },
+                    "crvPts[#]": {
+                      "#": "transform[#, DVWC, VWCrv, crvPts]()",
+                      "voltVal": "transform[#, xVal]()",
+                      "wVal": "transform[#, yVal]()"
+                    }
+                  },
+                  "wVarOperation": {
+                    "wVarParameter": {
+                      "modEna": "transform[#, DWVR, Mod]()"
+                    },
+                    "crvPts[#]": {
+                      "#": "transform[#, DWVR, WVArCrv, crvPts]()",
+                      "wVal": "transform[#, xVal]()",
+                      "varVal": "transform[#, yVal]()"
+                    }
+                  },
+                  "hzWOperation": {
+                    "overHzWPt": {
+                      "deadbandHzVal": "transform[#, DHFW, HzStr](minus(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))))",
+                      "slopeVal": "transform[#, DHFW, WGra](from_percent_of(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), reciprocal())"
+                    },
+                    "overHzWParameter": {
+                      "modEna": "transform[#, DHFW, Mod]()",
+                      "OplTmmsMax": {
+                        "seconds": "transform[#, DHFW, OplTmsMax](whole_seconds())",
+                        "nanoseconds": "transform[#, DHFW, OplTmsMax](nanoseconds())"
+                      }
+                    },
+                    "underHzWPt": {
+                      "deadbandHzVal": "transform[#, DLFW, HzStr](minus(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), negate())",
+                      "slopeVal": "transform[#, DLFW, WGra](from_percent_of(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), reciprocal())"
+                    },
+                    "underHzWParameter": {
+                      "modEna": "transform[#, DLFW, Mod]()",
+                      "OplTmmsMax": {
+                        "seconds": "transform[#, DLFW, OplTmsMax](whole_seconds())",
+                        "nanoseconds": "transform[#, DLFW, OplTmsMax](nanoseconds())"
+                      }
+                    }
+                  },
+                  "pFOperation": {
+                    "pFParameter": {
+                      "modEna": "transform[#, DFPF, Mod]()",
+                      "pFGnTgtMxVal": "transform[#, DFPF, PFGnTgtSpt]()",
+                      "pFExtSet": "transform[#, DFPF, PFGnExtQud]()"
+                    }
+                  },
+                  "vArOperation": {
+                    "modEna": "transform[#, DVAR, Mod]()",
+                    "varParameter": {
+                      "varTgtSpt": "transform[#, DVAR, VArTgtSpt]()"
+                    }
+                  },
+                  "wOperation": {
+                    "modEna": "transform[#, DWGC, Mod]()",
+                    "wParameter": {
+                      "wSpt": "transform[#, DWGC, WSpt]()"
+                    }
+                  },
+                  "limitWOperation": {
+                    "maxLimParameter": {
+                      "modEna": "transform[#, DWMX, Mod]()"
+                    },
+                    "wMaxSptVal": "transform[#, DWMX, WMaxSpt]()",
+                    "minLimParameter": {
+                      "modEna": "transform[#, DWMN, Mod]()"
+                    },
+                    "wMinSptVal": "transform[#, DWMN, WMinSpt]()"
+                  },
+                  "enterServiceOperation": {
+                    "rtnSrvAuto": "transform[#, DCTE, RtnSvcAuth]()",
+                    "vHiLim": "transform[#, DCTE, VHiLim]()",
+                    "vLoLim": "transform[#, DCTE, VLoLim]()",
+                    "hzHiLim": "transform[#, DCTE, HzHiLim]()",
+                    "hzLoLim": "transform[#, DCTE, HzLoLim]()",
+                    "enterServiceParameter": {
+                      "rtnDlTmms": {
+                        "setVal": "transform[#, DCTE, RtnDlTmms]()"
+                      },
+                      "rndDlTmms": {
+                        "setVal": "transform[#, DCTE, 'x-RtnRndTmms']()"
+                      },
+                      "rtnRmpTmms": {
+                        "setVal": "transform[#, DCTE, RtnRmpTmms]()"
+                      }
+                    }
+                  },
+                  "tmVoltTripOperation": {
+                    "overCrvPts[#]": {
+                      "#": "transform[#, PTOV1, TmVChr, crvPts]()",
+                      "voltVal": "transform[#, xVal]()",
+                      "tmVal": {
+                        "seconds": "transform[#, yVal](whole_seconds())",
+                        "nanoseconds": "transform[#, yVal](nanoseconds())"
+                      }
+                    },
+                    "underCrvPts[#]": {
+                      "#": "transform[#, PTUV1, TmVChr, crvPts]()",
+                      "voltVal": "transform[#, xVal]()",
+                      "tmVal": {
+                        "seconds": "transform[#, yVal](whole_seconds())",
+                        "nanoseconds": "transform[#, yVal](nanoseconds())"
+                      }
+                    }
+                  },
+                  "tmHzTripOperation": {
+                    "overCrvPts[#]": {
+                      "#": "transform[#, PTOF1, 'x-TmHzChr', crvPts]()",
+                      "hzVal": "transform[#, xVal]()",
+                      "tmVal": {
+                        "seconds": "transform[#, yVal](whole_seconds())",
+                        "nanoseconds": "transform[#, yVal](nanoseconds())"
+                      }
+                    },
+                    "underCrvPts[#]": {
+                      "#": "transform[#, PTUF1, 'x-TmHzChr', crvPts]()",
+                      "hzVal": "transform[#, xVal]()",
+                      "tmVal": {
+                        "seconds": "transform[#, yVal](whole_seconds())",
+                        "nanoseconds": "transform[#, yVal](nanoseconds())"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+]

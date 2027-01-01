@@ -1,0 +1,196 @@
+[
+  {
+    "input_format": "61850",
+    "output_format": "sunspec",
+    "pattern": {
+      "702": {
+        "WMaxRtg": "transform[DGEN, WMaxRtg]()",
+        "WOvrExtRtg": "transform[DGEN, WOvPFRtg]()",
+        "WOvrExtRtgPF": "transform[DGEN, OvPFRtg]()",
+        "WUndExtRtg": "transform[DGEN, WUnPFRtg]()",
+        "WUndExtRtgPF": "transform[DGEN, UnPFRtg]()",
+        "VAMaxRtg": "transform[DGEN, VAMaxRtg]()",
+        "NorOpCatRtg": "transform[DGEN, 'x-Ieee1547CatNorm']()",
+        "AbnOpCatRtg": "transform[DGEN, 'x-Ieee1547CatAbn']()",
+        "VarMaxInjRtg": "transform[DGEN, AvarMaxRtg]()",
+        "VarMaxIAbsRtg": "transform[DGEN, IvarMaxRtg]()",
+        "WChaRteMaxRtg": "transform[DSTO, ChaWMaxRtg]()",
+        "VNomRtg": "transform[DECP, VRtg]()",
+        "VMaxRtg": "transform[DGEN, VMaxRtg]()",
+        "VMinRtg": "transform[DGEN, VMinRtg]()",
+        "ReactSusceptRtg": "transform[DGEN, SuscRtg]()",
+        "Wmax": "transform[DGEN, WMax]()",
+        "WMaxOvrExt": "transform[DGEN, WOvPFRtg]()",
+        "WOvrExtPF": "transform[DGEN, OvPFRtg]()",
+        "WMaxUndExt": "transform[DGEN, WUnPFRtg]()",
+        "WUndExtPF": "transform[DGEN, UnPFRtg]()",
+        "VAMax": "transform[DGEN, VAMax]()",
+        "IntIslandCat": "transform[DGEN, 'x-RegCap']()",
+        "VarMaxAbsRtg": "transform[DGEN, IvarMaxRtg]()",
+        "WChaRteMax": "transform[DSTO, ChaWMax]()",
+        "VAChaRteMax": "transform[DSTO, ChaVAMax]()"
+      },
+      "1": {
+        "Mn": "transform[LPHD, PhyNam, vendor]()",
+        "Md": "transform[LPHD, PhyNam, model]()",
+        "SN": "transform[LPHD, PhyNam, serNum]()",
+        "Vr": "transform[LPHD, PhyNam, swRev]()"
+      },
+      "701": {
+        "W": "transform[MMXU, TotW]()",
+        "Var": "transform[MMXU, TotVAr]()",
+        "LLV": "transform[MMXU, PPV](mean(phsAB.mag, phsBC.mag, phsCA.mag))",
+        "LNV": "transform[MMXU, PNV](mean(phsA.mag, phsB.mag, phsC.mag))",
+        "VL1L2": "transform[MMXU, PPV, phsAB, mag]()",
+        "VL1": "transform[MMXU, PhV, phsA, mag]()",
+        "VL2L3": "transform[MMXU, PPV, phsBC, mag]()",
+        "VL2": "transform[MMXU, PhV, phsB, mag]()",
+        "VL3L1": "transform[MMXU, PPV, phsCA, mag]()",
+        "VL3": "transform[MMXU, PhV, phsC, mag]()",
+        "Hz": "transform[MMXU, Hz]()",
+        "St": "transform[DGEN, DEROpSt](map(1, 0, 2, 1, 3, 0, 4, 0, 5, 1, 6, 1, 7, 1, 8, 1, 9, 0, 10, 0, 11, 0))",
+        "ConnSt": "transform[CSWI, Pos](equals(2), select(1, 0))",
+        "Alrm": "transform[CALH, GrAlm]()",
+        "InvSt": "transform[DGEN, DEROpSt](map(1, 7, 2, 2, 3, 7, 4, 7, 5, 2, 6, 3, 7, 5, 8, 5, 9, 0, 10, 0, 11, 6))"
+      },
+      "713": {
+        "SoC": "transform[DSTO, UseSocPct]()"
+      },
+      "704": {
+        "PFWInjEna": "transform[DFPF, Mod](cast_value(int))",
+        "PFWInj": {
+          "PF": "transform[DFPF, PFGnTgtSpt]()",
+          "Ext": "transform[DFPF, PFGnExtQud](select(0, 1))"
+        },
+        "PFWAbs": {
+          "PF": "transform[DFPF, PFLodTgtSpt]()",
+          "Ext": "transform[DFPF, PFLodExtQud](select(0, 1))"
+        },
+        "VarSetEna": "transform[DVAR, Mod](cast_value(int))",
+        "VarSetPct": "transform[DVAR, VArTgtSpt]()",
+        "WMaxLimPctEna": "transform[DWMX, Mod](cast_value(int))",
+        "WMaxLimPct": "transform[DWMX, WMaxSpt]()"
+      },
+      "705": {
+        "Ena": "transform[DVVR, Mod](cast_value(int))",
+        "Crv[#]": {
+          "#": "transform[DVVR](as_list())",
+          "ActPt": "transform[#, VVArCrv, crvPts](count())",
+          "VRef": "transform[#, VRefSpt](percent_of(target('sunspec', '702.VNom|702.VNomRtg', 'vnom')))",
+          "VRefAutoEna": "transform[#, VRefAdjEna]()",
+          "VRefAutoTms": "transform[#, VRefTmms]()",
+          "RspTms": "transform[#, OplTmsMax]()",
+          "Pt[#]": {
+            "V": "transform[#, VVArCrv, crvPts[#], xVal]()",
+            "Var": "transform[#, VVArCrv, crvPts[#], yVal]()"
+          }
+        }
+      },
+      "712": {
+        "Ena": "transform[DWVR, Mod](cast_value(int))",
+        "Crv[#]": {
+          "#": "transform[DWVR](as_list())",
+          "ActPt": "transform[#, WVArCrv, crvPts](count())",
+          "Pt[#]": {
+            "W": "transform[#, WVArCrv, crvPts[#], xVal]()",
+            "Var": "transform[#, WVArCrv, crvPts[#], yVal]()"
+          }
+        }
+      },
+      "706": {
+        "Ena": "transform[DVWC, Mod](cast_value(int))",
+        "Crv[#]": {
+          "#": "transform[DVWC](as_list())",
+          "ActPt": "transform[#, VWCrv, crvPts](count())",
+          "RspTms": "transform[#, OplTmsMax]()",
+          "Pt[#]": {
+            "V": "transform[#, VWCrv, crvPts[#], xVal]()",
+            "W": "transform[#, VWCrv, crvPts[#], yVal]()"
+          }
+        }
+      },
+      "708": {
+        "Crv[#]": {
+          "#": "transform(as_list())",
+          "MustTrip": {
+            "ActPt": "transform[#, PTOV1, TmVChr, crvPts](count())",
+            "Pt[#]": {
+              "V": "transform[#, PTOV1, TmVChr, crvPts[#], yVal]()",
+              "Tms": "transform[#, PTOV1, TmVChr, crvPts[#], xVal]()"
+            }
+          },
+          "MomCess": {
+            "ActPt": "transform[#, PTOV2, TmVChr, crvPts](count())",
+            "Pt[#]": {
+              "V": "transform[#, PTOV2, TmVChr, crvPts[#], yVal]()",
+              "Tms": "transform[#, PTOV2, TmVChr, crvPts[#], xVal]()"
+            }
+          }
+        }
+      },
+      "707": {
+        "Crv[#]": {
+          "#": "transform(as_list())",
+          "MustTrip": {
+            "ActPt": "transform[#, PTUV1, TmVChr, crvPts](count())",
+            "Pt[#]": {
+              "V": "transform[#, PTUV1, TmVChr, crvPts[#], yVal]()",
+              "Tms": "transform[#, PTUV1, TmVChr, crvPts[#], xVal]()"
+            }
+          },
+          "MomCess": {
+            "ActPt": "transform[#, PTUV2, TmVChr, crvPts](count())",
+            "Pt[#]": {
+              "V": "transform[#, PTUV2, TmVChr, crvPts[#], yVal]()",
+              "Tms": "transform[#, PTUV2, TmVChr, crvPts[#], xVal]()"
+            }
+          }
+        }
+      },
+      "710": {
+        "Crv[#]": {
+          "#": "transform(as_list())",
+          "MustTrip": {
+            "ActPt": "transform[#, PTOF1, 'x-TmHzChr', crvPts](count())",
+            "Pt[#]": {
+              "Hz": "transform[#, PTOF1, 'x-TmHzChr', crvPts[#], xVal]()",
+              "Tms": "transform[#, PTOF1, 'x-TmHzChr', crvPts[#], yVal]()"
+            }
+          }
+        }
+      },
+      "709": {
+        "Crv[#]": {
+          "#": "transform(as_list())",
+          "MustTrip": {
+            "ActPt": "transform[#, PTUF1, 'x-TmHzChr', crvPts](count())",
+            "Pt[#]": {
+              "Hz": "transform[#, PTUF1, 'x-TmHzChr', crvPts[#], xVal]()",
+              "Tms": "transform[#, PTUF1, 'x-TmHzChr', crvPts[#], yVal]()"
+            }
+          }
+        }
+      },
+      "711": {
+        "Ctl[#]": {
+          "#": "transform(as_list())",
+          "DbOf": "transform[DHFW, HzStr](minus(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))))",
+          "DbUf": "transform[DLFW, HzStr](minus(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), negate())",
+          "KOf": "transform[DHFW, WGra](absolute(), from_percent_of(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), reciprocal())",
+          "RspTms": "transform[DHFW, OplTmsMax]()",
+          "KUf": "transform[DLFW, WGra](absolute(), from_percent_of(first_nonzero_of('/DECP.HzNom', param('nominal_frequency'))), reciprocal())"
+        }
+      },
+      "703": {
+        "ES": "transform[DCTE, RtnSvcAuth](cast_value(int))",
+        "ESVHi": "transform[DCTE, VHiLim]()",
+        "ESVLo": "transform[DCTE, VLoLim]()",
+        "ESHzHi": "transform[DCTE, HzHiLim]()",
+        "ESHzLo": "transform[DCTE, HzLoLim]()",
+        "ESDlyTms": "transform[DCTE, RtnDlTmms]()",
+        "ESRndTms": "transform[DCTE, 'x-RtnRndTmms']()",
+        "ESRmpTms": "transform[DCTE, RtnRmpTmms]()"
+      }
+    }
+  }
+]

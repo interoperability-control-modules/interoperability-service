@@ -1,0 +1,435 @@
+[
+  {
+    "input_format": "1815.2.inputs",
+    "output_format": "sunspec",
+    "pattern": {
+      "1": {
+        "Mn": null,
+        "Md": null,
+        "SN": null,
+        "Vr": null
+      },
+      "701": {
+        "W": "transform[AI, 537]()",
+        "Var": "transform[AI, 541]()",
+        "VL1": "transform[AI, 547]()",
+        "VL2": "transform[AI, 549]()",
+        "VL3": "transform[AI, 551]()",
+        "VL1L2": null,
+        "VL2L3": null,
+        "VL3L1": null,
+        "LLV": "transform[AI, 553]()",
+        "LNV": null,
+        "Hz": "transform[AI, 536]()",
+        "St": "transform[AI, 49](map(1, 0, 2, 1, 3, 0, 4, 0, 5, 1, 6, 1, 7, 1, 8, 1, 9, 0, 10, 0, 11, 0))",
+        "ConnSt": "transform[BI, 23]()",
+        "Alrm": null,
+        "InvSt": "transform[AI, 49](map(1, 7, 2, 2, 3, 7, 4, 7, 5, 2, 6, 3, 7, 5, 8, 5, 9, 0, 10, 0, 11, 6))"
+      },
+      "702": {
+        "WMaxRtg": "transform[AI, 4]()",
+        "WOvrExtRtg": "transform[AI, 6]()",
+        "WOvrExtRtgPF": "transform[AI, 8](absolute())",
+        "WUndExtRtg": "transform[AI, 9]()",
+        "WUndExtRtgPF": "transform[AI, 11](absolute())",
+        "VAMaxRtg": "transform[AI, 14]()",
+        "NorOpCatRtg": "transform[AI, 22]()",
+        "AbnOpCatRtg": "transform[AI, 23]()",
+        "VarMaxInjRtg": "transform[AI, 12]()",
+        "VarMaxAbsRtg": "transform[AI, 13](negate())",
+        "WChaRteMaxRtg": "transform[AI, 5](negate())",
+        "VAChaRteMaxRtg": "transform[AI, 15](negate())",
+        "VNomRtg": null,
+        "VMaxRtg": "transform[AI, 3]()",
+        "VMinRtg": "transform[AI, 2]()",
+        "AMaxRtg": "transform[AI, 19]()",
+        "CtrlModes": null,
+        "ReactSusceptRtg": "transform[AI, 21]()",
+        "WMax": "transform[AI, 32]()",
+        "WMaxOvrExt": null,
+        "WOvrExtPF": null,
+        "WMaxUndExt": null,
+        "WUndExtPF": null,
+        "VAMax": "transform[AI, 36]()",
+        "IntIslandCat": null,
+        "VarMaxInj": "transform[AI, 34]()",
+        "VarMaxAbs": "transform[AI, 35](negate())",
+        "WChaRteMax": "transform[AI, 33](negate())",
+        "VAChaRteMax": "transform[AI, 37](negate())",
+        "VNom": null,
+        "VMax": "transform[AI, 39]()",
+        "VMin": "transform[AI, 38]()"
+      },
+      "703": {
+        "ES": "transform[BI, 16]()",
+        "ESVHi": "transform[AI, 50]()",
+        "ESVLo": "transform[AI, 51]()",
+        "ESHzHi": "transform[AI, 52]()",
+        "ESHzLo": "transform[AI, 53]()",
+        "ESDlyTms": "transform[AI, 54]()",
+        "ESRndTms": "transform[AI, 55]()",
+        "ESRmpTms": "transform[AI, 56]()"
+      },
+      "704": {
+        "PFWInjEna": "transform[BI, 80]()",
+        "PFWInj": {
+          "PF": "transform[AI, 288]()",
+          "Ext": "transform[BI, 29]()"
+        },
+        "PFWAbsEna": null,
+        "PFWAbs": {
+          "PF": "transform[AI, 289]()",
+          "Ext": "transform[BI, 30]()"
+        },
+        "VarSetEna": "transform[BI, 79]()",
+        "VarSetPct": "transform[AI, 281]()",
+        "VarSet": null,
+        "WMaxLimPctEna": "transform[BI, 69]()",
+        "WMaxLimPct": "transform[AI, 148]()",
+        "VarSetMod": "transform[AI, 42](map(1, 0, 2, 1, 3, 2))"
+      },
+      "705": {
+        "Ena": "transform[BI, 81]()",
+        "Crv[#]": {
+          "#": "transform(curve_of('AI.297', 'curves', 'AI', 'AI.328'), curve_x_percent_of('331', 333, '/AI.29', '/AI.30'), as_list())",
+          "VRef": "transform[AI, 29](add_reg('/AI.30'), percent_of(target('sunspec', '702.VNom|702.VNomRtg', 'vnom')))",
+          "VRefAutoEna": "transform[BI, 93]()",
+          "VRefAutoTms": "transform[AI, 300]()",
+          "RspTms": "transform[AI, 298]()",
+          "ActPt": "transform[#, 330]()",
+          "Pt[#]": {
+            "#": "transform[#](pairs(333, 100, V, Var), take('330'))",
+            "V": "transform[#, V]()",
+            "Var": "transform[#, Var]()"
+          },
+          "DeptRef": "transform[#, 332](map(2, 1, 3, 2, 4, 0))"
+        }
+      },
+      "706": {
+        "Ena": "transform[BI, 77]()",
+        "Crv[#]": {
+          "#": "transform(curve_of('AI.248', 'curves', 'AI', 'AI.328'), curve_x_percent_of('331', 333, '/AI.29', '/AI.30'), as_list())",
+          "RspTms": "transform[AI, 251]()",
+          "ActPt": "transform[#, 330]()",
+          "Pt[#]": {
+            "#": "transform[#](pairs(333, 100, V, W), take('330'))",
+            "V": "transform[#, V]()",
+            "W": "transform[#, W]()"
+          },
+          "DeptRef": "transform[#, 332](map(5, 0))"
+        }
+      },
+      "707": {
+        "Crv[#]": {
+          "#": "transform(as_list())",
+          "MustTrip": {
+            "ActPt": "transform[#](curve_of('AI.74', 'curves', 'AI', 'AI.328'), pick('330'))",
+            "Pt[#]": {
+              "#": "transform[#](curve_of('AI.74', 'curves', 'AI', 'AI.328'), curve_points('330', 333, Tms, V))",
+              "V": "transform[#, V]()",
+              "Tms": "transform[#, Tms](scale(0.001))"
+            }
+          },
+          "MomCess": {
+            "ActPt": "transform[#](curve_of('AI.76', 'curves', 'AI', 'AI.328'), pick('330'))",
+            "Pt[#]": {
+              "#": "transform[#](curve_of('AI.76', 'curves', 'AI', 'AI.328'), curve_points('330', 333, Tms, V))",
+              "V": "transform[#, V]()",
+              "Tms": "transform[#, Tms](scale(0.001))"
+            }
+          }
+        }
+      },
+      "708": {
+        "Crv[#]": {
+          "#": "transform(as_list())",
+          "MustTrip": {
+            "ActPt": "transform[#](curve_of('AI.73', 'curves', 'AI', 'AI.328'), pick('330'))",
+            "Pt[#]": {
+              "#": "transform[#](curve_of('AI.73', 'curves', 'AI', 'AI.328'), curve_points('330', 333, Tms, V))",
+              "V": "transform[#, V]()",
+              "Tms": "transform[#, Tms](scale(0.001))"
+            }
+          },
+          "MomCess": {
+            "ActPt": "transform[#](curve_of('AI.75', 'curves', 'AI', 'AI.328'), pick('330'))",
+            "Pt[#]": {
+              "#": "transform[#](curve_of('AI.75', 'curves', 'AI', 'AI.328'), curve_points('330', 333, Tms, V))",
+              "V": "transform[#, V]()",
+              "Tms": "transform[#, Tms](scale(0.001))"
+            }
+          }
+        }
+      },
+      "709": {
+        "Crv[#]": {
+          "#": "transform(as_list())",
+          "MustTrip": {
+            "ActPt": "transform[AI, 330](when_equal('AI.328', 'AI.80'))",
+            "Pt[#]": {
+              "#": "transform[AI](when_equal('AI.328', 'AI.80'), pairs(333, 100, Hz, Tms), take('AI.330'))",
+              "Hz": "transform[#, Hz]()",
+              "Tms": "transform[#, Tms]()"
+            }
+          }
+        }
+      },
+      "710": {
+        "Crv[#]": {
+          "#": "transform(as_list())",
+          "MustTrip": {
+            "ActPt": "transform[AI, 330](when_equal('AI.328', 'AI.79'))",
+            "Pt[#]": {
+              "#": "transform[AI](when_equal('AI.328', 'AI.79'), pairs(333, 100, Hz, Tms), take('AI.330'))",
+              "Hz": "transform[#, Hz]()",
+              "Tms": "transform[#, Tms]()"
+            }
+          }
+        }
+      },
+      "711": {
+        "Ena": "transform[BI, 68]()",
+        "Ctl[#]": {
+          "#": "transform(as_list())",
+          "DbOf": "transform[AI, 121]()",
+          "DbUf": "transform[AI, 125](negate())",
+          "KOf": "transform[AI, 123](absolute(), reciprocal())",
+          "KUf": "transform[AI, 127](absolute(), reciprocal())",
+          "RspTms": "transform[AI, 131]()"
+        }
+      },
+      "712": {
+        "Ena": "transform[BI, 82]()",
+        "Crv[#]": {
+          "#": "transform(curve_of('AI.308', 'curves', 'AI', 'AI.328'), as_list())",
+          "ActPt": "transform[#, 330]()",
+          "Pt[#]": {
+            "#": "transform[#](pairs(333, 100, W, Var), take('330'))",
+            "W": "transform[#, W]()",
+            "Var": "transform[#, Var]()"
+          }
+        }
+      },
+      "713": {
+        "WHRtg": "transform[AI, 16]()",
+        "SoC": "transform[AI, 48]()"
+      }
+    }
+  },
+  {
+    "input_format": "1815.2.outputs",
+    "output_format": "sunspec",
+    "pattern": {
+      "1": {
+        "Mn": null,
+        "Md": null,
+        "SN": null,
+        "Vr": null
+      },
+      "701": {
+        "W": null,
+        "Var": null,
+        "VL1": null,
+        "VL2": null,
+        "VL3": null,
+        "VL1L2": null,
+        "VL2L3": null,
+        "VL3L1": null,
+        "LLV": null,
+        "LNV": null,
+        "Hz": null,
+        "St": null,
+        "ConnSt": null,
+        "Alrm": null
+      },
+      "702": {
+        "WMaxRtg": null,
+        "WOvrExtRtg": null,
+        "WOvrExtRtgPF": null,
+        "WUndExtRtg": null,
+        "WUndExtRtgPF": null,
+        "VAMaxRtg": null,
+        "NorOpCatRtg": null,
+        "AbnOpCatRtg": null,
+        "VarMaxInjRtg": null,
+        "VarMaxAbsRtg": null,
+        "WChaRteMaxRtg": null,
+        "VAChaRteMaxRtg": null,
+        "VNomRtg": null,
+        "VMaxRtg": null,
+        "VMinRtg": null,
+        "AMaxRtg": null,
+        "CtrlModes": null,
+        "ReactSusceptRtg": null,
+        "WMax": null,
+        "WMaxOvrExt": null,
+        "WOvrExtPF": null,
+        "WMaxUndExt": null,
+        "WUndExtPF": null,
+        "VAMax": null,
+        "IntIslandCat": null,
+        "VarMaxInj": null,
+        "VarMaxAbs": null,
+        "WChaRteMax": null,
+        "VAChaRteMax": null,
+        "VNom": null,
+        "VMax": null,
+        "VMin": null
+      },
+      "703": {
+        "ES": "transform[BO, 3]()",
+        "ESVHi": "transform[AO, 6]()",
+        "ESVLo": "transform[AO, 7]()",
+        "ESHzHi": "transform[AO, 8]()",
+        "ESHzLo": "transform[AO, 9]()",
+        "ESDlyTms": "transform[AO, 10]()",
+        "ESRndTms": "transform[AO, 11]()",
+        "ESRmpTms": "transform[AO, 12]()"
+      },
+      "704": {
+        "PFWInjEna": "transform[BO, 28]()",
+        "PFWInj": {
+          "PF": "transform[AO, 210]()",
+          "Ext": "transform[BO, 10]()"
+        },
+        "PFWAbsEna": null,
+        "PFWAbs": {
+          "PF": "transform[AO, 211]()",
+          "Ext": "transform[BO, 11]()"
+        },
+        "VarSetEna": "transform[BO, 27]()",
+        "VarSetPct": "transform[AO, 203]()",
+        "VarSet": null,
+        "WMaxLimPctEna": "transform[BO, 17]()",
+        "WMaxLimPct": "transform[AO, 87]()",
+        "VarSetMod": "transform[AO, 5](map(1, 0, 2, 1, 3, 2))"
+      },
+      "705": {
+        "Ena": "transform[BO, 29]()",
+        "Crv[#]": {
+          "#": "transform(curve_of('AO.217', 'curves', 'AO', 'AO.244'), curve_x_percent_of('247', 249, '/AO.0', '/AO.1'), as_list())",
+          "VRef": "transform[AO, 0](add_reg('/AO.1'), percent_of(target('sunspec', '702.VNom|702.VNomRtg', 'vnom')))",
+          "VRefAutoEna": "transform[BO, 41]()",
+          "VRefAutoTms": "transform[AO, 220]()",
+          "RspTms": "transform[AO, 218]()",
+          "ActPt": "transform[#, 246]()",
+          "Pt[#]": {
+            "#": "transform[#](pairs(249, 100, V, Var), take('246'))",
+            "V": "transform[#, V]()",
+            "Var": "transform[#, Var]()"
+          },
+          "DeptRef": "transform[#, 248](map(2, 1, 3, 2, 4, 0))"
+        }
+      },
+      "706": {
+        "Ena": "transform[BO, 25]()",
+        "Crv[#]": {
+          "#": "transform(curve_of('AO.173', 'curves', 'AO', 'AO.244'), curve_x_percent_of('247', 249, '/AO.0', '/AO.1'), as_list())",
+          "RspTms": "transform[AO, 175]()",
+          "ActPt": "transform[#, 246]()",
+          "Pt[#]": {
+            "#": "transform[#](pairs(249, 100, V, W), take('246'))",
+            "V": "transform[#, V]()",
+            "W": "transform[#, W]()"
+          },
+          "DeptRef": "transform[#, 248](map(5, 0))"
+        }
+      },
+      "707": {
+        "Crv[#]": {
+          "#": "transform(as_list())",
+          "MustTrip": {
+            "ActPt": "transform[#](curve_of('AO.24', 'curves', 'AO', 'AO.244'), pick('246'))",
+            "Pt[#]": {
+              "#": "transform[#](curve_of('AO.24', 'curves', 'AO', 'AO.244'), curve_points('246', 249, Tms, V))",
+              "V": "transform[#, V]()",
+              "Tms": "transform[#, Tms](scale(0.001))"
+            }
+          },
+          "MomCess": {
+            "ActPt": "transform[#](curve_of('AO.26', 'curves', 'AO', 'AO.244'), pick('246'))",
+            "Pt[#]": {
+              "#": "transform[#](curve_of('AO.26', 'curves', 'AO', 'AO.244'), curve_points('246', 249, Tms, V))",
+              "V": "transform[#, V]()",
+              "Tms": "transform[#, Tms](scale(0.001))"
+            }
+          }
+        }
+      },
+      "708": {
+        "Crv[#]": {
+          "#": "transform(as_list())",
+          "MustTrip": {
+            "ActPt": "transform[#](curve_of('AO.23', 'curves', 'AO', 'AO.244'), pick('246'))",
+            "Pt[#]": {
+              "#": "transform[#](curve_of('AO.23', 'curves', 'AO', 'AO.244'), curve_points('246', 249, Tms, V))",
+              "V": "transform[#, V]()",
+              "Tms": "transform[#, Tms](scale(0.001))"
+            }
+          },
+          "MomCess": {
+            "ActPt": "transform[#](curve_of('AO.25', 'curves', 'AO', 'AO.244'), pick('246'))",
+            "Pt[#]": {
+              "#": "transform[#](curve_of('AO.25', 'curves', 'AO', 'AO.244'), curve_points('246', 249, Tms, V))",
+              "V": "transform[#, V]()",
+              "Tms": "transform[#, Tms](scale(0.001))"
+            }
+          }
+        }
+      },
+      "709": {
+        "Crv[#]": {
+          "#": "transform(as_list())",
+          "MustTrip": {
+            "ActPt": "transform[AO, 246](when_equal('AO.244', 'AO.29'))",
+            "Pt[#]": {
+              "#": "transform[AO](when_equal('AO.244', 'AO.29'), pairs(249, 100, Hz, Tms), take('AO.246'))",
+              "Hz": "transform[#, Hz]()",
+              "Tms": "transform[#, Tms]()"
+            }
+          }
+        }
+      },
+      "710": {
+        "Crv[#]": {
+          "#": "transform(as_list())",
+          "MustTrip": {
+            "ActPt": "transform[AO, 246](when_equal('AO.244', 'AO.28'))",
+            "Pt[#]": {
+              "#": "transform[AO](when_equal('AO.244', 'AO.28'), pairs(249, 100, Hz, Tms), take('AO.246'))",
+              "Hz": "transform[#, Hz]()",
+              "Tms": "transform[#, Tms]()"
+            }
+          }
+        }
+      },
+      "711": {
+        "Ena": "transform[BO, 16]()",
+        "Ctl[#]": {
+          "#": "transform(as_list())",
+          "DbOf": "transform[AO, 62]()",
+          "DbUf": "transform[AO, 66](negate())",
+          "KOf": "transform[AO, 64](absolute(), reciprocal())",
+          "KUf": "transform[AO, 68](absolute(), reciprocal())",
+          "RspTms": "transform[AO, 72]()"
+        }
+      },
+      "712": {
+        "Ena": "transform[BO, 30]()",
+        "Crv[#]": {
+          "#": "transform(curve_of('AO.226', 'curves', 'AO', 'AO.244'), as_list())",
+          "ActPt": "transform[#, 246]()",
+          "Pt[#]": {
+            "#": "transform[#](pairs(249, 100, W, Var), take('246'))",
+            "W": "transform[#, W]()",
+            "Var": "transform[#, Var]()"
+          }
+        }
+      },
+      "713": {
+        "WHRtg": null,
+        "SoC": null
+      }
+    }
+  }
+]

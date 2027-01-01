@@ -13,11 +13,11 @@ from pathlib import Path
 
 import pytest
 
-from interoperability.agent import PresentationService
-from interoperability.iec61850_vocabulary import EXTENSION_PREFIX, load, report
-from interoperability.transform_registry import TransformRegistry
+from presentation_service.agent import PresentationService
+from presentation_service.iec61850_vocabulary import EXTENSION_PREFIX, load, report
+from presentation_service.transform_registry import TransformRegistry
 
-PACKAGE = Path(__file__).resolve().parents[1] / 'src' / 'interoperability'
+PACKAGE = Path(__file__).resolve().parents[1] / 'src' / 'presentation_service'
 HUB = '61850'
 WIRE_PREFIX = 'iec61850'
 

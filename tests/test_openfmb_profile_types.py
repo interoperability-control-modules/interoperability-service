@@ -11,9 +11,9 @@ from pathlib import Path
 
 import pytest
 
-from case_helpers import fake_driver_all_message
+from case_helpers import case_dir, fake_driver_all_message
 from icm.transforms.parser import TransformParser
-from interoperability.transform_registry import TransformRegistry
+from presentation_service.transform_registry import TransformRegistry
 
 pytest.importorskip('google.protobuf')
 from google.protobuf.descriptor import FieldDescriptor as FD  # noqa: E402
@@ -29,11 +29,11 @@ PROFILES = [('fake_sunspec', 'fake_sunspec_pv', 'fake_sunspec_pv.fake.csv', 'ope
 
 
 def registry_for(case: Path) -> TransformRegistry:
-    config = json.loads((case / 'transform_scaling' / 'presentation_config.json').read_text())
+    config = json.loads((case_dir(case, 'service') / 'presentation_config.json').read_text())
     registry = TransformRegistry()
     for name, spec in config['formats'].items():
         registry.declare_format(name, **spec)
-    bundled = resources.files('interoperability').joinpath('transforms')
+    bundled = resources.files('presentation_service').joinpath('transforms')
     registry.update_registry([d for f in sorted(bundled.iterdir(), key=lambda f: f.name)
                               if f.is_file() and f.name.endswith('.json') for d in json.loads(f.read_text())]
                              + config['transforms'])
@@ -75,7 +75,7 @@ def type_mismatches(descriptor, payload, path='') -> list[tuple[str, str]]:
 
 
 @pytest.mark.parametrize('case, device_format, registry_file, target, proto', PROFILES, ids=[p[3] for p in PROFILES])
-@pytest.mark.parametrize('mode', ['transform', 'driver'])
+@pytest.mark.parametrize('mode', ['service', 'driver'])
 def test_profile_leaves_match_their_protobuf_types(case, device_format, registry_file, target, proto, mode):
     registry = registry_for(CASES / case)
     chain, retention, path = registry.lookup_scored(device_format, target)
@@ -92,7 +92,7 @@ def test_sunspec_excitation_and_enter_service_flags_round_trip():
     """SunSpec codes the PF excitation as 0 over-excited / 1 under-excited and enter-service as 0/1; 61850 and OpenFMB
     carry both as booleans (PFGnExtQud TRUE = over-excited)."""
     # The direct sunspec <-> 61850 definitions (the registry's route between the two formats may run through 1547).
-    bundled = resources.files('interoperability').joinpath('transforms')
+    bundled = resources.files('presentation_service').joinpath('transforms')
     defs = [d for f in bundled.iterdir() if f.is_file() and f.name.endswith('.json') for d in json.loads(f.read_text())]
     direct = lambda a, b: [d['pattern'] for d in defs if d.get('input_format') == a and d.get('output_format') == b]
     to_hub = TransformParser().build_transform_from_schema(direct('sunspec', '61850'))
@@ -109,7 +109,7 @@ def test_sunspec_excitation_and_enter_service_flags_round_trip():
 
 def test_durations_split_into_seconds_and_nanoseconds_and_back():
     """Trip-curve times (seconds, fractional) become OpenFMB ClearingTime {seconds, nanoseconds} and come back whole."""
-    bundled = resources.files('interoperability').joinpath('transforms')
+    bundled = resources.files('presentation_service').joinpath('transforms')
     defs = [d for f in bundled.iterdir() if f.is_file() and f.name.endswith('.json') for d in json.loads(f.read_text())]
     direct = lambda a, b: [d['pattern'] for d in defs if d.get('input_format') == a and d.get('output_format') == b]
     out = TransformParser(context={'mrid': 'm', 'name': 'n'}).build_transform_from_schema(direct('61850', 'openfmb.solar')) \

@@ -1,5 +1,5 @@
 """Tests for the transform registry and the bundled transform definitions (the expression language itself is tested
-in icm-lib-transforms)."""
+in interop-cm-lib-transforms)."""
 import json
 import logging
 from importlib import resources
@@ -7,7 +7,7 @@ from importlib import resources
 import pytest
 
 from icm.transforms.parser import TransformParser
-from interoperability.transform_registry import TransformNotFoundError, TransformRegistry
+from presentation_service.transform_registry import TransformNotFoundError, TransformRegistry
 
 
 @pytest.fixture
@@ -24,7 +24,7 @@ def test_bundled_transform_runs_on_partial_message(parser):
 
 
 def _bundled_transform_files():
-    tdir = resources.files('interoperability').joinpath('transforms')
+    tdir = resources.files('presentation_service').joinpath('transforms')
     return sorted((f for f in tdir.iterdir() if f.is_file() and f.name.endswith('.json')),
                   key=lambda f: f.name)
 
@@ -83,7 +83,7 @@ def test_registry_keeps_existing_transform_unless_told_to_update(caplog):
     first, second = {'y': 'transform[x]()'}, {'y': 'transform[x](add(1))'}
     assert registry.register('a', 'b', first) is True
     assert registry.register('a', 'b', first) is False           # same pattern again: silent no-op
-    with caplog.at_level(logging.WARNING, logger='interoperability.transform_registry'):
+    with caplog.at_level(logging.WARNING, logger='presentation_service.transform_registry'):
         assert registry.register('a', 'b', second) is False
     assert 'already registered; keeping it' in caplog.text
     assert registry.lookup('a', 'b') == [first]
@@ -95,7 +95,7 @@ def test_update_registry_replaces_earlier_configuration_but_reports_duplicates_w
     registry = TransformRegistry(hubs={'a', 'b', 'c'})
     v1, v2, v3, v4 = ({'v': f'transform[{src}]()'} for src in 'wxyz')
     assert registry.update_registry([{'input_format': 'a', 'output_format': 'b', 'pattern': v1}]) == 1
-    with caplog.at_level(logging.WARNING, logger='interoperability.transform_registry'):
+    with caplog.at_level(logging.WARNING, logger='presentation_service.transform_registry'):
         changed = registry.update_registry([
             {'input_format': 'a', 'output_format': 'b', 'pattern': v2},   # reload: replaces v1
             {'input_format': 'a', 'output_format': 'b', 'pattern': v3},   # duplicate within the config
@@ -108,8 +108,8 @@ def test_update_registry_replaces_earlier_configuration_but_reports_duplicates_w
 
 def test_agent_loads_bundled_definitions(tmp_path):
     pytest.importorskip('volttron')
-    from interoperability.agent import PresentationService
-    root = resources.files('interoperability')
+    from presentation_service.agent import PresentationService
+    root = resources.files('presentation_service')
     transforms = PresentationService._load_bundled_definitions(root.joinpath('transforms'))
     pairs = {(d['input_format'], d['output_format']) for d in transforms}
     assert ('61850', 'sunspec') in pairs and ('1815.2.inputs', '61850') in pairs
@@ -154,12 +154,17 @@ def test_bundled_curves_through_the_1815_2_edit_window(parser):
     assert read.execute(_apply_batch(out, 'AO', 1))['DERCurve'] == {
         'opModVoltVar': {'openLoopTms': 5}, 'opModHVRTMustTrip': {'CurveData': [{'xvalue': 120, 'yvalue': 0.16}]}}
     # SunSpec: the active curve's points, trimmed to ActPt, and per-curve settings inside Crv.
-    sunspec = {'705': {'Crv': [{'ActPt': 2, 'VRef': 100, 'Pt': [{'V': 95, 'Var': 44}, {'V': 105, 'Var': -44}, {'V': 0, 'Var': 0}]}]}}
+    # VRef (percent of the inverter's VNom) becomes AO0 in volts; the curve is written in percent (AO247 = 129) with
+    # the Y units its DeptRef names (VAR_MAX_PCT -> 2). Back again, VRef needs the target's VNom (target() or the
+    # vnom parameter): with neither it is left out rather than written as volts.
+    sunspec = {'702': {'VNom': 240},
+               '705': {'Crv': [{'ActPt': 2, 'VRef': 100, 'DeptRef': 1, 'Pt': [{'V': 95, 'Var': 44}, {'V': 105, 'Var': -44}, {'V': 0, 'Var': 0}]}]}}
     out = _bundled_pipeline(parser, 'sunspec', '1815.2.outputs').execute(sunspec)
-    assert out['AO'] == {'0': 100}
-    assert out['sequence'] == [{'AO': {'244': 1, '245': 2, '246': 2, '249': 95, '250': 44, '251': 105, '252': -44, '217': 1}}]
+    assert out['AO'] == {'0': 240.0}
+    assert out['sequence'] == [{'AO': {'244': 1, '245': 2, '246': 2, '249': 95, '250': 44, '251': 105, '252': -44, '217': 1,
+                                       '247': 129, '248': 2}}]
     assert _bundled_pipeline(parser, '1815.2.outputs', 'sunspec').execute(_apply_batch(out, 'AO', 0)) == {
-        '705': {'Crv': [{'VRef': 100, 'ActPt': 2, 'Pt': [{'V': 95, 'Var': 44}, {'V': 105, 'Var': -44}]}]}}
+        '705': {'Crv': [{'ActPt': 2, 'Pt': [{'V': 95, 'Var': 44}, {'V': 105, 'Var': -44}], 'DeptRef': 1}]}}
     # 61850: mode curves feed the sequence. The DNP3 curve store (selector, type, pair array) is the profile's own
     # mechanics and no longer a hub group (the Edition 2 rename of 2026-11-11); only the mode curves cross the hub.
     i61850 = {'DVVR': {'VVArCrv': {'crvPts': [{'xVal': 95, 'yVal': 44}]}}}
@@ -174,16 +179,21 @@ def test_bundled_schedules_carry_every_entry_between_2030_5_and_61850(parser):
     sep2 = {'DERControl': {'opModFixedPFInjectW': {'displacement': 0.95, 'excitation': 1}},
             'DERControlList': [
                 {'interval': {'start': 1700000000, 'duration': 3600},
-                 'DERControl': {'opModMaxLimW': 80, 'opModFreqDroop': {'dBOF': 0.036, 'kOF': 5}},
+                 'DERControl': {'opModMaxLimW': 80, 'opModFreqDroop': {'dBOF': 0.036, 'kOF': 0.05}},
                  'DERCurve': {'opModVoltVar': {'openLoopTms': 5, 'CurveData': [{'xvalue': 95, 'yvalue': 44}, {'xvalue': 105, 'yvalue': -44}]}}},
                 {'interval': {'start': 1700003600, 'duration': 3600},
                  'DERControl': {'opModMaxLimW': 100}}]}
-    i61850 = _bundled_pipeline(parser, '2030.5', '61850').execute(sep2)
+    # The hub's HzStr is a frequency (IEC 61850-7-420); 2030.5 carries the deadband, so the conversion needs the
+    # resource's nominal frequency, a parameter here.
+    nominal = TransformParser(context={'nominal_frequency': 60})
+    i61850 = _bundled_pipeline(nominal, '2030.5', '61850').execute(sep2)
     entries = i61850['FSCH']['x-SchdEntr']
     assert len(entries) == 2
     assert entries[0]['StrTm'] == 1700000000 and entries[0]['SchdIntv'] == 3600
     assert entries[0]['DWMX'] == {'WMaxSpt': 80, 'Mod': True}                  # an active control implies its mode enable
-    assert entries[0]['DHFW'] == {'HzStr': 0.036, 'WGra': 5}
+    # kOF is a per-unit droop (0.05, 5 %); the hub's WGra is percent of WMax per Hz (7-420): 1 / 0.05 * 100 / 60
+    assert entries[0]['DHFW'] == {'HzStr': pytest.approx(60.036), 'WGra': pytest.approx(100 / 3)}
+    assert 'DHFW' not in _bundled_pipeline(parser, '2030.5', '61850').execute(sep2)['FSCH']['x-SchdEntr'][0]   # no nominal: neither HzStr nor WGra
     assert entries[0]['DVVR'] == {'VVArCrv': {'numPts': 2, 'crvPts': [{'xVal': 95, 'yVal': 44}, {'xVal': 105, 'yVal': -44}]},
                                   'OplTmsMax': 5}
     assert entries[1] == {'StrTm': 1700003600, 'SchdIntv': 3600, 'DWMX': {'WMaxSpt': 100, 'Mod': True}}
@@ -191,10 +201,10 @@ def test_bundled_schedules_carry_every_entry_between_2030_5_and_61850(parser):
     # 2030.5's excitation is true for under-excited; the hub's PFGnExtQud is true for over-excited (equals(0)).
     assert i61850['DFPF'] == {'Mod': True, 'PFGnTgtSpt': 0.95, 'PFGnExtQud': False}
     assert 'DWMX' not in i61850 and 'DVVR' not in i61850
-    back = _bundled_pipeline(parser, '61850', '2030.5').execute(i61850)
+    back = _bundled_pipeline(nominal, '61850', '2030.5').execute(i61850)
     assert back['DERControlList'] == [
         {'interval': {'start': 1700000000, 'duration': 3600},
-         'DERControl': {'opModMaxLimW': 80, 'opModFreqDroop': {'dBOF': 0.036, 'kOF': 5}},
+         'DERControl': {'opModMaxLimW': 80, 'opModFreqDroop': {'dBOF': pytest.approx(0.036), 'kOF': pytest.approx(0.05)}},
          'DERCurve': {'opModVoltVar': {'CurveData': [{'xvalue': 95, 'yvalue': 44}, {'xvalue': 105, 'yvalue': -44}], 'openLoopTms': 5}}},
         {'interval': {'start': 1700003600, 'duration': 3600}, 'DERControl': {'opModMaxLimW': 100}}]
     assert 'DERControlList' not in _bundled_pipeline(parser, '61850', '2030.5').execute({'DFPF': {'PFGnExtQud': 1}})
@@ -206,7 +216,7 @@ def test_bundled_openfmb_profiles_round_trip_through_61850_and_stay_valid(parser
     from icm.models.openfmb import PROFILES
     from icm.models.openfmb.generate_samples import example_profiles
     examples = example_profiles()
-    to_61850 = _bundled_pipeline(parser, 'openfmb.ess', '61850')
+    to_61850 = _bundled_pipeline(TransformParser(context={'nominal_frequency': 60}), 'openfmb.ess', '61850')
     reading = to_61850.execute(examples['ESSReadingProfile'])
     assert reading['MMXU']['TotW'] == -25000.0 and reading['MMXU']['PhV']['phsB']['mag'] == 239.8
     status = to_61850.execute(examples['ESSStatusProfile'])
@@ -218,7 +228,8 @@ def test_bundled_openfmb_profiles_round_trip_through_61850_and_stay_valid(parser
     entries = control['FSCH']['x-SchdEntr']
     assert [e['StrTm'] for e in entries] == [1700000000, 1700003600]
     assert entries[0]['DVVR']['VVArCrv']['numPts'] == 4 and entries[0]['DVVR']['VVArCrv']['crvPts'][0] == {'xVal': 0.92, 'yVal': 0.44}
-    assert entries[0]['DHFW'] == {'HzStr': 0.036, 'WGra': 0.05, 'Mod': True}
+    # HzStr a frequency, WGra percent of WMax per Hz on the hub; OpenFMB's slopeVal 0.05 taken as a per-unit droop
+    assert entries[0]['DHFW'] == {'HzStr': pytest.approx(60.036), 'WGra': pytest.approx(100 / 3), 'Mod': True}
     assert entries[1]['DFPF'] == {'Mod': True, 'PFGnTgtSpt': 0.95, 'PFGnExtQud': True}
     # The entry in effect now (the latest start time already reached) is also lifted to the hub's top level.
     assert all(control[ln] == value for ln, value in entries[1].items() if ln != 'StrTm')
@@ -258,7 +269,7 @@ def test_bundled_openfmb_profile_formats_add_headers_and_split_profiles():
     """openfmb.<device>.<profile> formats: one profile with its header, as an adapter publishes it on one topic."""
     from icm.models.openfmb import PROFILES
     from icm.models.openfmb.generate_samples import example_profiles
-    from interoperability.transform_registry import MAX_HOPS
+    from presentation_service.transform_registry import MAX_HOPS
     registry = TransformRegistry()
     registry.update_registry([d for f in _bundled_transform_files() for d in json.loads(f.read_text())])
     examples = example_profiles()
@@ -321,7 +332,8 @@ def test_bundled_curves_round_trip_sunspec_2030_5_and_61850(parser):
     assert sep2['DERCurve']['opModVoltVar'] == {
         'vRef': 100, 'autonomousVRefEnable': 1, 'autonomousVRefTimeConstant': 300, 'openLoopTms': 5,
         'CurveData': [{'xvalue': 95, 'yvalue': 44}, {'xvalue': 105, 'yvalue': -44}]}   # only ActPt points
-    assert sep2['DERCurve']['opModHVRTMomentaryCessation'] == {'CurveData': [{'xvalue': 118, 'yvalue': 1}]}
+    # IEEE 2030.5-2023 DERControlBase: a ride-through pair is (duration in seconds, percent voltage).
+    assert sep2['DERCurve']['opModHVRTMomentaryCessation'] == {'CurveData': [{'xvalue': 1, 'yvalue': 118}]}
     assert sep2['DERCurve']['opModHFRTMustTrip'] == {'CurveData': [{'xvalue': 62, 'yvalue': 0.16}]}
     # Writing back emits the single active curve with its point count.
     expected_sunspec = {'705': {'Crv': [{'ActPt': 2, 'VRef': 100, 'VRefAutoEna': 1, 'VRefAutoTms': 300, 'RspTms': 5,
@@ -332,11 +344,14 @@ def test_bundled_curves_round_trip_sunspec_2030_5_and_61850(parser):
     assert _bundled_pipeline(parser, '2030.5', 'sunspec').execute(sep2) == expected_sunspec
     i61850 = _bundled_pipeline(parser, '2030.5', '61850').execute(sep2)
     assert i61850['DVVR']['VVArCrv'] == {'numPts': 2, 'crvPts': [{'xVal': 95, 'yVal': 44}, {'xVal': 105, 'yVal': -44}]}
-    assert i61850['PTOV2']['TmVChr'] == {'numPts': 1, 'crvPts': [{'xVal': 118, 'yVal': 1}]}
+    assert i61850['PTOV2']['TmVChr'] == {'numPts': 1, 'crvPts': [{'xVal': 1, 'yVal': 118}]}     # time-voltage
     assert _bundled_pipeline(parser, '61850', '2030.5').execute(i61850)['DERCurve'] == {
         k: {a: v for a, v in mode.items() if a != 'vRef'} for k, mode in sep2['DERCurve'].items()}
     from_sunspec = _bundled_pipeline(parser, 'sunspec', '61850').execute(sunspec)
     assert from_sunspec['DVVR']['VVArCrv'] == i61850['DVVR']['VVArCrv']
     assert from_sunspec['PTOF1'] == i61850['PTOF1']
     back = _bundled_pipeline(parser, '61850', 'sunspec').execute(from_sunspec)
-    assert {k: back[k]['Crv'] for k in expected_sunspec} == {k: v['Crv'] for k, v in expected_sunspec.items()}
+    # 61850 carries the Volt-Var reference in volts (DVVR.VRefSpt); turning it back into SunSpec's percent needs the
+    # inverter's nominal voltage, which only a bridge provides (target()), so VRef does not survive this round trip.
+    without_vref = {k: [{a: v for a, v in c.items() if a != 'VRef'} for c in crv['Crv']] for k, crv in expected_sunspec.items()}
+    assert {k: back[k]['Crv'] for k in expected_sunspec} == without_vref

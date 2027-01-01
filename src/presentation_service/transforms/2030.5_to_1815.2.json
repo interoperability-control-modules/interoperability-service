@@ -1,0 +1,320 @@
+[
+  {
+    "input_format": "2030.5",
+    "output_format": "1815.2.inputs",
+    "pattern": {
+      "AI": {
+        "2": "transform[DERCapability, rtgMinV]()",
+        "3": "transform[DERCapability, rtgMaxV]()",
+        "4": "transform[DERCapability, rtgMaxW]()",
+        "5": "transform[DERCapability, rtgMaxChargeRateW]()",
+        "6": "transform[DERCapability, rtgOverExcitedW]()",
+        "8": "transform[DERCapability, rtgOverExcitedPF]()",
+        "9": "transform[DERCapability, rtgUnderExcitedW]()",
+        "11": "transform[DERCapability, rtgUnderExcitedPF]()",
+        "12": "transform[DERCapability, rtgMaxVar]()",
+        "13": "transform[DERCapability, rtgMaxVarNeg]()",
+        "14": "transform[DERCapability, rtgMaxVA]()",
+        "15": "transform[DERCapability, rtgMaxChargeRateVA]()",
+        "16": "transform[DERCapability, rtgMaxWh]()",
+        "19": "transform[DERCapability, rtgMaxA]()",
+        "21": "transform[DERCapability, rtgReactiveSusceptance]()",
+        "22": "transform[DERCapability, rtgNormalCategory]()",
+        "23": "transform[DERCapability, rtgAbnormalCategory]()",
+        "29": "transform[DERSettings, setVRef]()",
+        "30": "transform[DERSettings, setVRefOfs]()",
+        "32": "transform[DERSettings, setMaxW]()",
+        "33": "transform[DERSettings, setMaxChargeRateW]()",
+        "34": "transform[DERSettings, setMaxVar]()",
+        "35": "transform[DERSettings, setMaxVarNeg]()",
+        "36": "transform[DERSettings, setMaxVA]()",
+        "37": "transform[DERSettings, setMaxChargeRateVA]()",
+        "38": "transform[DERSettings, setMinV]()",
+        "39": "transform[DERSettings, setMaxV]()",
+        "48": "transform[DERStatus, stateOfChargeStatus]()",
+        "49": "transform[DERStatus, inverterStatus](map(2, 3, 3, 2, 4, 6, 5, 6, 6, 8, 7, 11, 8, 3))",
+        "50": "transform[DERSettings, setESHighVolt]()",
+        "51": "transform[DERSettings, setESLowVolt]()",
+        "52": "transform[DERSettings, setESHighFreq]()",
+        "53": "transform[DERSettings, setESLowFreq]()",
+        "54": "transform[DERSettings, setESDelay]()",
+        "55": "transform[DERSettings, setESRandomDelay]()",
+        "56": "transform[DERSettings, setESRampTms]()",
+        "73": "transform[DERControl, opModHVRTMustTrip]()",
+        "74": "transform[DERControl, opModLVRTMustTrip]()",
+        "75": "transform[DERControl, opModHVRTMomentaryCessation]()",
+        "76": "transform[DERControl, opModLVRTMomentaryCessation]()",
+        "79": "transform[DERControl, opModHFRTMustTrip]()",
+        "80": "transform[DERControl, opModLFRTMustTrip]()",
+        "121": "transform[DERControl, opModFreqDroop, dBOF]()",
+        "123": "transform[DERControl, opModFreqDroop, kOF](reciprocal())",
+        "125": "transform[DERControl, opModFreqDroop, dBUF](negate())",
+        "127": "transform[DERControl, opModFreqDroop, kUF](reciprocal())",
+        "131": "transform[DERControl, opModFreqDroop, openLoopTms]()",
+        "148": "transform[DERControl, opModMaxLimW]()",
+        "248": "transform[DERControl, opModVoltWatt]()",
+        "251": "transform[DERCurve, opModVoltWatt, openLoopTms]()",
+        "281": "transform[DERControl, opModFixedVar]()",
+        "288": "transform[DERControl, opModFixedPFInjectW, displacement]()",
+        "289": "transform[DERControl, opModFixedPFAbsorbW, displacement]()",
+        "297": "transform[DERControl, opModVoltVar]()",
+        "298": "transform[DERCurve, opModVoltVar, openLoopTms]()",
+        "300": "transform[DERCurve, opModVoltVar, autonomousVRefTimeConstant]()",
+        "308": "transform[DERControl, opModWattVar]()",
+        "536": "transform[MirrorMeterReading, Hz]()",
+        "537": "transform[MirrorMeterReading, W]()",
+        "541": "transform[MirrorMeterReading, var]()",
+        "547": "transform[MirrorMeterReading, V, PhaseA]()",
+        "549": "transform[MirrorMeterReading, V, PhaseB]()",
+        "551": "transform[MirrorMeterReading, V, PhaseC]()",
+        "553": "transform[MirrorMeterReading, V](mean(PhaseAB, PhaseBC, PhaseCA))"
+      },
+      "BI": {
+        "1": "transform[DERStatus, alarmStatus]()",
+        "16": "transform[DERControl, opModEnergize]()",
+        "23": "transform[DERStatus, connectStatus](bit(0))",
+        "29": "transform[DERControl, opModFixedPFInjectW, excitation]()",
+        "30": "transform[DERControl, opModFixedPFAbsorbW, excitation]()",
+        "68": null,
+        "69": "transform[DERControl, opModMaxLimW](const(1), cast_value(bool))",
+        "77": null,
+        "79": "transform[DERControl, opModFixedVar](const(1), cast_value(bool))",
+        "80": "transform[DERControl, opModFixedPFInjectW, displacement](const(1), cast_value(bool))",
+        "81": null,
+        "82": null,
+        "93": "transform[DERCurve, opModVoltVar, autonomousVRefEnable]()"
+      },
+      "sequence[#] opModVoltVar": {
+        "#": "transform[DERCurve, opModVoltVar](as_list())",
+        "AI": {
+          "328": "transform[#](const(1))",
+          "329": "transform[#](const(2))",
+          "330": "transform[#, CurveData](count())",
+          "*points": "transform[#, CurveData](unpairs(333, xvalue, yvalue))",
+          "297": "transform[#](const(1))"
+        }
+      },
+      "sequence[#] opModWattVar": {
+        "#": "transform[DERCurve, opModWattVar](as_list())",
+        "AI": {
+          "328": "transform[#](const(2))",
+          "329": "transform[#](const(4))",
+          "330": "transform[#, CurveData](count())",
+          "*points": "transform[#, CurveData](unpairs(333, xvalue, yvalue))",
+          "308": "transform[#](const(2))"
+        }
+      },
+      "sequence[#] opModVoltWatt": {
+        "#": "transform[DERCurve, opModVoltWatt](as_list())",
+        "AI": {
+          "328": "transform[#](const(3))",
+          "329": "transform[#](const(5))",
+          "330": "transform[#, CurveData](count())",
+          "*points": "transform[#, CurveData](unpairs(333, xvalue, yvalue))",
+          "248": "transform[#](const(3))"
+        }
+      },
+      "sequence[#] opModHVRTMustTrip": {
+        "#": "transform[DERCurve, opModHVRTMustTrip](as_list())",
+        "AI": {
+          "328": "transform[#](const(4))",
+          "329": "transform[#](const(9))",
+          "330": "transform[#, CurveData](count())",
+          "*points": "transform[#, CurveData](unpairs(333, xvalue, yvalue))",
+          "73": "transform[#](const(4))"
+        }
+      },
+      "sequence[#] opModHVRTMomentaryCessation": {
+        "#": "transform[DERCurve, opModHVRTMomentaryCessation](as_list())",
+        "AI": {
+          "328": "transform[#](const(5))",
+          "329": "transform[#](const(10))",
+          "330": "transform[#, CurveData](count())",
+          "*points": "transform[#, CurveData](unpairs(333, xvalue, yvalue))",
+          "75": "transform[#](const(5))"
+        }
+      },
+      "sequence[#] opModLVRTMustTrip": {
+        "#": "transform[DERCurve, opModLVRTMustTrip](as_list())",
+        "AI": {
+          "328": "transform[#](const(6))",
+          "329": "transform[#](const(11))",
+          "330": "transform[#, CurveData](count())",
+          "*points": "transform[#, CurveData](unpairs(333, xvalue, yvalue))",
+          "74": "transform[#](const(6))"
+        }
+      },
+      "sequence[#] opModLVRTMomentaryCessation": {
+        "#": "transform[DERCurve, opModLVRTMomentaryCessation](as_list())",
+        "AI": {
+          "328": "transform[#](const(7))",
+          "329": "transform[#](const(12))",
+          "330": "transform[#, CurveData](count())",
+          "*points": "transform[#, CurveData](unpairs(333, xvalue, yvalue))",
+          "76": "transform[#](const(7))"
+        }
+      },
+      "sequence[#] opModHFRTMustTrip": {
+        "#": "transform[DERCurve, opModHFRTMustTrip](as_list())",
+        "AI": {
+          "328": "transform[#](const(8))",
+          "329": "transform[#](const(13))",
+          "330": "transform[#, CurveData](count())",
+          "*points": "transform[#, CurveData](unpairs(333, xvalue, yvalue))",
+          "79": "transform[#](const(8))"
+        }
+      },
+      "sequence[#] opModLFRTMustTrip": {
+        "#": "transform[DERCurve, opModLFRTMustTrip](as_list())",
+        "AI": {
+          "328": "transform[#](const(9))",
+          "329": "transform[#](const(15))",
+          "330": "transform[#, CurveData](count())",
+          "*points": "transform[#, CurveData](unpairs(333, xvalue, yvalue))",
+          "80": "transform[#](const(9))"
+        }
+      }
+    }
+  },
+  {
+    "input_format": "2030.5",
+    "output_format": "1815.2.outputs",
+    "pattern": {
+      "AO": {
+        "0": "transform[DERSettings, setVRef]()",
+        "1": "transform[DERSettings, setVRefOfs]()",
+        "6": "transform[DERSettings, setESHighVolt]()",
+        "7": "transform[DERSettings, setESLowVolt]()",
+        "8": "transform[DERSettings, setESHighFreq]()",
+        "9": "transform[DERSettings, setESLowFreq]()",
+        "10": "transform[DERSettings, setESDelay]()",
+        "11": "transform[DERSettings, setESRandomDelay]()",
+        "12": "transform[DERSettings, setESRampTms]()",
+        "23": "transform[DERControl, opModHVRTMustTrip]()",
+        "24": "transform[DERControl, opModLVRTMustTrip]()",
+        "25": "transform[DERControl, opModHVRTMomentaryCessation]()",
+        "26": "transform[DERControl, opModLVRTMomentaryCessation]()",
+        "28": "transform[DERControl, opModHFRTMustTrip]()",
+        "29": "transform[DERControl, opModLFRTMustTrip]()",
+        "62": "transform[DERControl, opModFreqDroop, dBOF]()",
+        "64": "transform[DERControl, opModFreqDroop, kOF](reciprocal())",
+        "66": "transform[DERControl, opModFreqDroop, dBUF](negate())",
+        "68": "transform[DERControl, opModFreqDroop, kUF](reciprocal())",
+        "72": "transform[DERControl, opModFreqDroop, openLoopTms]()",
+        "87": "transform[DERControl, opModMaxLimW]()",
+        "173": "transform[DERControl, opModVoltWatt]()",
+        "175": "transform[DERCurve, opModVoltWatt, openLoopTms]()",
+        "203": "transform[DERControl, opModFixedVar]()",
+        "210": "transform[DERControl, opModFixedPFInjectW, displacement]()",
+        "211": "transform[DERControl, opModFixedPFAbsorbW, displacement]()",
+        "217": "transform[DERControl, opModVoltVar]()",
+        "218": "transform[DERCurve, opModVoltVar, openLoopTms]()",
+        "220": "transform[DERCurve, opModVoltVar, autonomousVRefTimeConstant]()",
+        "226": "transform[DERControl, opModWattVar]()"
+      },
+      "BO": {
+        "3": "transform[DERControl, opModEnergize]()",
+        "10": "transform[DERControl, opModFixedPFInjectW, excitation]()",
+        "11": "transform[DERControl, opModFixedPFAbsorbW, excitation]()",
+        "16": null,
+        "17": "transform[DERControl, opModMaxLimW](const(1), cast_value(bool))",
+        "25": null,
+        "27": "transform[DERControl, opModFixedVar](const(1), cast_value(bool))",
+        "28": "transform[DERControl, opModFixedPFInjectW, displacement](const(1), cast_value(bool))",
+        "29": null,
+        "30": null,
+        "41": "transform[DERCurve, opModVoltVar, autonomousVRefEnable]()"
+      },
+      "sequence[#] opModVoltVar": {
+        "#": "transform[DERCurve, opModVoltVar](as_list())",
+        "AO": {
+          "244": "transform[#](const(1))",
+          "245": "transform[#](const(2))",
+          "246": "transform[#, CurveData](count())",
+          "*points": "transform[#, CurveData](unpairs(249, xvalue, yvalue))",
+          "217": "transform[#](const(1))"
+        }
+      },
+      "sequence[#] opModWattVar": {
+        "#": "transform[DERCurve, opModWattVar](as_list())",
+        "AO": {
+          "244": "transform[#](const(2))",
+          "245": "transform[#](const(4))",
+          "246": "transform[#, CurveData](count())",
+          "*points": "transform[#, CurveData](unpairs(249, xvalue, yvalue))",
+          "226": "transform[#](const(2))"
+        }
+      },
+      "sequence[#] opModVoltWatt": {
+        "#": "transform[DERCurve, opModVoltWatt](as_list())",
+        "AO": {
+          "244": "transform[#](const(3))",
+          "245": "transform[#](const(5))",
+          "246": "transform[#, CurveData](count())",
+          "*points": "transform[#, CurveData](unpairs(249, xvalue, yvalue))",
+          "173": "transform[#](const(3))"
+        }
+      },
+      "sequence[#] opModHVRTMustTrip": {
+        "#": "transform[DERCurve, opModHVRTMustTrip](as_list())",
+        "AO": {
+          "244": "transform[#](const(4))",
+          "245": "transform[#](const(9))",
+          "246": "transform[#, CurveData](count())",
+          "*points": "transform[#, CurveData](unpairs(249, xvalue, yvalue))",
+          "23": "transform[#](const(4))"
+        }
+      },
+      "sequence[#] opModHVRTMomentaryCessation": {
+        "#": "transform[DERCurve, opModHVRTMomentaryCessation](as_list())",
+        "AO": {
+          "244": "transform[#](const(5))",
+          "245": "transform[#](const(10))",
+          "246": "transform[#, CurveData](count())",
+          "*points": "transform[#, CurveData](unpairs(249, xvalue, yvalue))",
+          "25": "transform[#](const(5))"
+        }
+      },
+      "sequence[#] opModLVRTMustTrip": {
+        "#": "transform[DERCurve, opModLVRTMustTrip](as_list())",
+        "AO": {
+          "244": "transform[#](const(6))",
+          "245": "transform[#](const(11))",
+          "246": "transform[#, CurveData](count())",
+          "*points": "transform[#, CurveData](unpairs(249, xvalue, yvalue))",
+          "24": "transform[#](const(6))"
+        }
+      },
+      "sequence[#] opModLVRTMomentaryCessation": {
+        "#": "transform[DERCurve, opModLVRTMomentaryCessation](as_list())",
+        "AO": {
+          "244": "transform[#](const(7))",
+          "245": "transform[#](const(12))",
+          "246": "transform[#, CurveData](count())",
+          "*points": "transform[#, CurveData](unpairs(249, xvalue, yvalue))",
+          "26": "transform[#](const(7))"
+        }
+      },
+      "sequence[#] opModHFRTMustTrip": {
+        "#": "transform[DERCurve, opModHFRTMustTrip](as_list())",
+        "AO": {
+          "244": "transform[#](const(8))",
+          "245": "transform[#](const(13))",
+          "246": "transform[#, CurveData](count())",
+          "*points": "transform[#, CurveData](unpairs(249, xvalue, yvalue))",
+          "28": "transform[#](const(8))"
+        }
+      },
+      "sequence[#] opModLFRTMustTrip": {
+        "#": "transform[DERCurve, opModLFRTMustTrip](as_list())",
+        "AO": {
+          "244": "transform[#](const(9))",
+          "245": "transform[#](const(15))",
+          "246": "transform[#, CurveData](count())",
+          "*points": "transform[#, CurveData](unpairs(249, xvalue, yvalue))",
+          "29": "transform[#](const(9))"
+        }
+      }
+    }
+  }
+]

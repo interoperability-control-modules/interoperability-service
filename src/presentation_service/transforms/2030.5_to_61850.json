@@ -1,0 +1,332 @@
+[
+  {
+    "input_format": "2030.5",
+    "output_format": "61850",
+    "pattern": {
+      "DGEN": {
+        "WMaxRtg": "transform[DERCapability, rtgMaxW]()",
+        "WOvPFRtg": "transform[DERCapability, rtgOverExcitedW]()",
+        "OvPFRtg": "transform[DERCapability, rtgOverExcitedPF]()",
+        "WUnPFRtg": "transform[DERCapability, rtgUnderExcitedW]()",
+        "UnPFRtg": "transform[DERCapability, rtgUnderExcitedPF]()",
+        "VAMaxRtg": "transform[DERCapability, rtgMaxVA]()",
+        "x-Ieee1547CatNorm": "transform[DERCapability, rtgNormalCategory]()",
+        "x-Ieee1547CatAbn": "transform[DERCapability, rtgAbnormalCategory]()",
+        "AvarMaxRtg": "transform[DERCapability, rtgMaxVar]()",
+        "IvarMaxRtg": "transform[DERCapability, rtgMaxVarNeg]()",
+        "VMaxRtg": "transform[DERCapability, rtgMaxV]()",
+        "VMinRtg": "transform[DERCapability, rtgMinV]()",
+        "AMaxRtg": "transform[DERCapability, rtgMaxA]()",
+        "SuscRtg": "transform[DERCapability, rtgReactiveSusceptance]()",
+        "WMax": "transform[DERSettings, setMaxW]()",
+        "VAMax": "transform[DERSettings, setMaxVA]()",
+        "x-RegCap": null,
+        "VMax": "transform[DERSettings, setMaxV]()",
+        "VMin": "transform[DERSettings, setMinV]()",
+        "DEROpSt": "transform[DERStatus, inverterStatus](map(2, 3, 3, 2, 4, 6, 5, 6, 6, 8, 7, 11, 8, 3))"
+      },
+      "DSTO": {
+        "ChaWMaxRtg": "transform[DERCapability, rtgMaxChargeRateW]()",
+        "ChaVAMaxRtg": "transform[DERCapability, rtgMaxChargeRateVA]()",
+        "ChaWMax": "transform[DERSettings, setMaxChargeRateW]()",
+        "ChaVAMax": "transform[DERSettings, setMaxChargeRateVA]()",
+        "WhRtg": "transform[DERCapability, rtgMaxWh]()",
+        "UseSocPct": "transform[DERStatus, stateOfChargeStatus]()"
+      },
+      "DECP": {
+        "VRef": "transform[DERSettings, setVRef]()",
+        "VRtg": "transform[DERCapability, rtgVNom]()"
+      },
+      "DVVR": {
+        "VRefOfs": "transform[DERSettings, setVRefOfs]()",
+        "Mod": null,
+        "VRefAdjEna": "transform[DERCurve, opModVoltVar, autonomousVRefEnable]()",
+        "VRefTmms": "transform[DERCurve, opModVoltVar, autonomousVRefTimeConstant]()",
+        "VVArCrv": {
+          "numPts": "transform[DERCurve, opModVoltVar, CurveData](count())",
+          "crvPts[#]": {
+            "xVal": "transform[DERCurve, opModVoltVar, CurveData[#], xvalue]()",
+            "yVal": "transform[DERCurve, opModVoltVar, CurveData[#], yvalue]()"
+          }
+        },
+        "OplTmsMax": "transform[DERCurve, opModVoltVar, openLoopTms]()"
+      },
+      "MMXU": {
+        "TotW": "transform[MirrorMeterReading, W]()",
+        "TotVAr": "transform[MirrorMeterReading, var]()",
+        "PhV": {
+          "phsA": {
+            "mag": "transform[MirrorMeterReading, V, PhaseA]()"
+          },
+          "phsB": {
+            "mag": "transform[MirrorMeterReading, V, PhaseB]()"
+          },
+          "phsC": {
+            "mag": "transform[MirrorMeterReading, V, PhaseC]()"
+          }
+        },
+        "PPV": {
+          "phsAB": {
+            "mag": "transform[MirrorMeterReading, V, PhaseAB]()"
+          },
+          "phsBC": {
+            "mag": "transform[MirrorMeterReading, V, PhaseBC]()"
+          },
+          "phsCA": {
+            "mag": "transform[MirrorMeterReading, V, PhaseCA]()"
+          }
+        },
+        "Hz": "transform[MirrorMeterReading, Hz]()"
+      },
+      "LPHD": {
+        "PhyNam": {
+          "vendor": "transform[DeviceInformation, mfID]()",
+          "model": "transform[DeviceInformation, mfModel]()",
+          "serNum": "transform[DeviceInformation, mfSerNum]()",
+          "swRev": "transform[DeviceInformation, swVer]()"
+        }
+      },
+      "CALH": {
+        "GrAlm": "transform[DERStatus, alarmStatus]()"
+      },
+      "DFPF": {
+        "Mod": "transform[DERControl, opModFixedPFInjectW, displacement](const(1), cast_value(bool))",
+        "PFGnTgtSpt": "transform[DERControl, opModFixedPFInjectW, displacement]()",
+        "PFGnExtQud": "transform[DERControl, opModFixedPFInjectW, excitation](equals(0))",
+        "PFLodTgtSpt": "transform[DERControl, opModFixedPFAbsorbW, displacement]()",
+        "PFLodExtQud": "transform[DERControl, opModFixedPFAbsorbW, excitation](equals(0))"
+      },
+      "DWVR": {
+        "Mod": null,
+        "WVArCrv": {
+          "numPts": "transform[DERCurve, opModWattVar, CurveData](count())",
+          "crvPts[#]": {
+            "xVal": "transform[DERCurve, opModWattVar, CurveData[#], xvalue]()",
+            "yVal": "transform[DERCurve, opModWattVar, CurveData[#], yvalue]()"
+          }
+        }
+      },
+      "DVAR": {
+        "Mod": "transform[DERControl, opModFixedVar](const(1), cast_value(bool))",
+        "VArTgtSpt": "transform[DERControl, opModFixedVar]()"
+      },
+      "DVWC": {
+        "Mod": null,
+        "VWCrv": {
+          "numPts": "transform[DERCurve, opModVoltWatt, CurveData](count())",
+          "crvPts[#]": {
+            "xVal": "transform[DERCurve, opModVoltWatt, CurveData[#], xvalue]()",
+            "yVal": "transform[DERCurve, opModVoltWatt, CurveData[#], yvalue]()"
+          }
+        },
+        "OplTmsMax": "transform[DERCurve, opModVoltWatt, openLoopTms]()"
+      },
+      "PTOV1": {
+        "TmVChr": {
+          "numPts": "transform[DERCurve, opModHVRTMustTrip, CurveData](count())",
+          "crvPts[#]": {
+            "xVal": "transform[DERCurve, opModHVRTMustTrip, CurveData[#], xvalue]()",
+            "yVal": "transform[DERCurve, opModHVRTMustTrip, CurveData[#], yvalue]()"
+          }
+        }
+      },
+      "PTOV2": {
+        "TmVChr": {
+          "numPts": "transform[DERCurve, opModHVRTMomentaryCessation, CurveData](count())",
+          "crvPts[#]": {
+            "xVal": "transform[DERCurve, opModHVRTMomentaryCessation, CurveData[#], xvalue]()",
+            "yVal": "transform[DERCurve, opModHVRTMomentaryCessation, CurveData[#], yvalue]()"
+          }
+        }
+      },
+      "PTUV1": {
+        "TmVChr": {
+          "numPts": "transform[DERCurve, opModLVRTMustTrip, CurveData](count())",
+          "crvPts[#]": {
+            "xVal": "transform[DERCurve, opModLVRTMustTrip, CurveData[#], xvalue]()",
+            "yVal": "transform[DERCurve, opModLVRTMustTrip, CurveData[#], yvalue]()"
+          }
+        }
+      },
+      "PTUV2": {
+        "TmVChr": {
+          "numPts": "transform[DERCurve, opModLVRTMomentaryCessation, CurveData](count())",
+          "crvPts[#]": {
+            "xVal": "transform[DERCurve, opModLVRTMomentaryCessation, CurveData[#], xvalue]()",
+            "yVal": "transform[DERCurve, opModLVRTMomentaryCessation, CurveData[#], yvalue]()"
+          }
+        }
+      },
+      "PTOF1": {
+        "x-TmHzChr": {
+          "numPts": "transform[DERCurve, opModHFRTMustTrip, CurveData](count())",
+          "crvPts[#]": {
+            "xVal": "transform[DERCurve, opModHFRTMustTrip, CurveData[#], xvalue]()",
+            "yVal": "transform[DERCurve, opModHFRTMustTrip, CurveData[#], yvalue]()"
+          }
+        }
+      },
+      "PTUF1": {
+        "x-TmHzChr": {
+          "numPts": "transform[DERCurve, opModLFRTMustTrip, CurveData](count())",
+          "crvPts[#]": {
+            "xVal": "transform[DERCurve, opModLFRTMustTrip, CurveData[#], xvalue]()",
+            "yVal": "transform[DERCurve, opModLFRTMustTrip, CurveData[#], yvalue]()"
+          }
+        }
+      },
+      "DHFW": {
+        "Mod": null,
+        "HzStr": "transform[DERControl, opModFreqDroop, dBOF](plus(param('nominal_frequency')))",
+        "WGra": "transform[DERControl, opModFreqDroop, kOF](absolute(), reciprocal(), percent_of(param('nominal_frequency')))",
+        "OplTmsMax": "transform[DERControl, opModFreqDroop, openLoopTms]()"
+      },
+      "DLFW": {
+        "Mod": null,
+        "HzStr": "transform[DERControl, opModFreqDroop, dBUF](negate(), plus(param('nominal_frequency')))",
+        "WGra": "transform[DERControl, opModFreqDroop, kUF](absolute(), reciprocal(), percent_of(param('nominal_frequency')))",
+        "OplTmsMax": "transform[DERControl, opModFreqDroop, openLoopTms]()"
+      },
+      "DCTE": {
+        "RtnSvcAuth": "transform[DERControl, opModEnergize]()",
+        "VHiLim": "transform[DERSettings, setESHighVolt]()",
+        "VLoLim": "transform[DERSettings, setESLowVolt]()",
+        "HzHiLim": "transform[DERSettings, setESHighFreq]()",
+        "HzLoLim": "transform[DERSettings, setESLowFreq]()",
+        "RtnDlTmms": "transform[DERSettings, setESDelay]()",
+        "x-RtnRndTmms": "transform[DERSettings, setESRandomDelay]()",
+        "RtnRmpTmms": "transform[DERSettings, setESRampTms]()"
+      },
+      "DWMX": {
+        "Mod": "transform[DERControl, opModMaxLimW](const(1), cast_value(bool))",
+        "WMaxSpt": "transform[DERControl, opModMaxLimW]()"
+      },
+      "DWMN": {
+        "Mod": null
+      },
+      "FSCH": {
+        "x-SchdEntr[#]": {
+          "#": "transform[DERControlList]()",
+          "StrTm": "transform[#, interval, start]()",
+          "SchdIntv": "transform[#, interval, duration]()",
+          "DFPF": {
+            "PFGnTgtSpt": "transform[#, DERControl, opModFixedPFInjectW, displacement]()",
+            "PFGnExtQud": "transform[#, DERControl, opModFixedPFInjectW, excitation](equals(0))",
+            "PFLodTgtSpt": "transform[#, DERControl, opModFixedPFAbsorbW, displacement]()",
+            "PFLodExtQud": "transform[#, DERControl, opModFixedPFAbsorbW, excitation](equals(0))",
+            "Mod": "transform[#, DERControl, opModFixedPFInjectW, displacement](const(1), cast_value(bool))"
+          },
+          "DVVR": {
+            "VRefAdjEna": "transform[#, DERCurve, opModVoltVar, autonomousVRefEnable]()",
+            "VRefTmms": "transform[#, DERCurve, opModVoltVar, autonomousVRefTimeConstant]()",
+            "VVArCrv": {
+              "numPts": "transform[#, DERCurve, opModVoltVar, CurveData](count())",
+              "crvPts[#]": {
+                "xVal": "transform[#, DERCurve, opModVoltVar, CurveData[#], xvalue]()",
+                "yVal": "transform[#, DERCurve, opModVoltVar, CurveData[#], yvalue]()"
+              }
+            },
+            "OplTmsMax": "transform[#, DERCurve, opModVoltVar, openLoopTms]()"
+          },
+          "DWVR": {
+            "WVArCrv": {
+              "numPts": "transform[#, DERCurve, opModWattVar, CurveData](count())",
+              "crvPts[#]": {
+                "xVal": "transform[#, DERCurve, opModWattVar, CurveData[#], xvalue]()",
+                "yVal": "transform[#, DERCurve, opModWattVar, CurveData[#], yvalue]()"
+              }
+            }
+          },
+          "DVAR": {
+            "VArTgtSpt": "transform[#, DERControl, opModFixedVar]()",
+            "Mod": "transform[#, DERControl, opModFixedVar](const(1), cast_value(bool))"
+          },
+          "DVWC": {
+            "VWCrv": {
+              "numPts": "transform[#, DERCurve, opModVoltWatt, CurveData](count())",
+              "crvPts[#]": {
+                "xVal": "transform[#, DERCurve, opModVoltWatt, CurveData[#], xvalue]()",
+                "yVal": "transform[#, DERCurve, opModVoltWatt, CurveData[#], yvalue]()"
+              }
+            },
+            "OplTmsMax": "transform[#, DERCurve, opModVoltWatt, openLoopTms]()"
+          },
+          "PTOV1": {
+            "TmVChr": {
+              "numPts": "transform[#, DERCurve, opModHVRTMustTrip, CurveData](count())",
+              "crvPts[#]": {
+                "xVal": "transform[#, DERCurve, opModHVRTMustTrip, CurveData[#], xvalue]()",
+                "yVal": "transform[#, DERCurve, opModHVRTMustTrip, CurveData[#], yvalue]()"
+              }
+            }
+          },
+          "PTOV2": {
+            "TmVChr": {
+              "numPts": "transform[#, DERCurve, opModHVRTMomentaryCessation, CurveData](count())",
+              "crvPts[#]": {
+                "xVal": "transform[#, DERCurve, opModHVRTMomentaryCessation, CurveData[#], xvalue]()",
+                "yVal": "transform[#, DERCurve, opModHVRTMomentaryCessation, CurveData[#], yvalue]()"
+              }
+            }
+          },
+          "PTUV1": {
+            "TmVChr": {
+              "numPts": "transform[#, DERCurve, opModLVRTMustTrip, CurveData](count())",
+              "crvPts[#]": {
+                "xVal": "transform[#, DERCurve, opModLVRTMustTrip, CurveData[#], xvalue]()",
+                "yVal": "transform[#, DERCurve, opModLVRTMustTrip, CurveData[#], yvalue]()"
+              }
+            }
+          },
+          "PTUV2": {
+            "TmVChr": {
+              "numPts": "transform[#, DERCurve, opModLVRTMomentaryCessation, CurveData](count())",
+              "crvPts[#]": {
+                "xVal": "transform[#, DERCurve, opModLVRTMomentaryCessation, CurveData[#], xvalue]()",
+                "yVal": "transform[#, DERCurve, opModLVRTMomentaryCessation, CurveData[#], yvalue]()"
+              }
+            }
+          },
+          "PTOF1": {
+            "x-TmHzChr": {
+              "numPts": "transform[#, DERCurve, opModHFRTMustTrip, CurveData](count())",
+              "crvPts[#]": {
+                "xVal": "transform[#, DERCurve, opModHFRTMustTrip, CurveData[#], xvalue]()",
+                "yVal": "transform[#, DERCurve, opModHFRTMustTrip, CurveData[#], yvalue]()"
+              }
+            }
+          },
+          "PTUF1": {
+            "x-TmHzChr": {
+              "numPts": "transform[#, DERCurve, opModLFRTMustTrip, CurveData](count())",
+              "crvPts[#]": {
+                "xVal": "transform[#, DERCurve, opModLFRTMustTrip, CurveData[#], xvalue]()",
+                "yVal": "transform[#, DERCurve, opModLFRTMustTrip, CurveData[#], yvalue]()"
+              }
+            }
+          },
+          "DHFW": {
+            "HzStr": "transform[#, DERControl, opModFreqDroop, dBOF](plus(param('nominal_frequency')))",
+            "WGra": "transform[#, DERControl, opModFreqDroop, kOF](absolute(), reciprocal(), percent_of(param('nominal_frequency')))",
+            "OplTmsMax": "transform[#, DERControl, opModFreqDroop, openLoopTms]()"
+          },
+          "DLFW": {
+            "HzStr": "transform[#, DERControl, opModFreqDroop, dBUF](negate(), plus(param('nominal_frequency')))",
+            "WGra": "transform[#, DERControl, opModFreqDroop, kUF](absolute(), reciprocal(), percent_of(param('nominal_frequency')))",
+            "OplTmsMax": "transform[#, DERControl, opModFreqDroop, openLoopTms]()"
+          },
+          "DCTE": {
+            "RtnSvcAuth": "transform[#, DERControl, opModEnergize]()"
+          },
+          "DWMX": {
+            "WMaxSpt": "transform[#, DERControl, opModMaxLimW]()",
+            "Mod": "transform[#, DERControl, opModMaxLimW](const(1), cast_value(bool))"
+          }
+        }
+      },
+      "CSWI": {
+        "Pos": "transform[DERStatus, connectStatus](bit(0), select(2, 1))"
+      }
+    }
+  }
+]

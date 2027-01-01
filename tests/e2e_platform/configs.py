@@ -6,29 +6,19 @@ mappings (a canonical resource per device and an OpenFMB reading and control ali
 bridges (device to device, plus device to OpenFMB topic in ``bus`` mode) and the Message Bus Adapter."""
 import csv
 import json
-import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from interoperability.discovery import ieee2030_5 as mirror_gen
-from interoperability.discovery.device_formats import dnp3_device_transforms, resource_mappings
+from presentation_service.discovery import ieee2030_5 as mirror_gen
+from presentation_service.discovery.device_formats import dnp3_device_transforms, resource_mappings
+from presentation_service.testing.naming import (CLIENT_FORMAT, DEVICES, DNP3_CASE, MRID, OPENFMB_FAMILY, RTC_FORMAT, RTC_IDENTITY,
+                                             RTC_UAI, SERVED_FORMAT, SUNSPEC_CASE, bridge_name, cee_app_path, device_topic,
+                                             julia_path, openfmb_alias, roles, rows_of, uai)
+from presentation_service.testing.stimulus import (RTC_CAPACITY_KW, RTC_CONTROL_TOPIC, RTC_MODES_TOPIC, RTC_SOC, RTC_STATUS_TOPIC, RTC_W,
+                                               rtc_modes)
 from icm.resources.openfmb.bus import topic_of
 
-TESTS = Path(__file__).resolve().parents[1]
-SUNSPEC_CASE = TESTS / 'integration' / 'fake_sunspec' / 'transform_scaling'
-DNP3_CASE = TESTS / 'integration' / 'fake_dnp3' / 'transform_scaling'
-
-DEVICES = ('SunSpec', 'DNP3', '2030.5')
 ROLES = ('client', 'served')
-CLIENT_FORMAT = {'SunSpec': 'fake_sunspec_pv', 'DNP3': 'fake_dnp3_der', '2030.5': 'fake_sunspec_pv_sep2'}
-SERVED_FORMAT = {'SunSpec': 'fake_sunspec_pv', 'DNP3': 'fake_dnp3_der_served', '2030.5': 'fake_sunspec_pv_sep2_served'}
-OPENFMB_FAMILY = {'SunSpec': 'solar', 'DNP3': 'ess', '2030.5': 'ess'}
-PROFILE = {'solar': 'Solar', 'ess': 'ESS'}
-PROTO = {'solar': ('solarmodule.SolarReadingProfile', 'solarmodule.SolarControlProfile'),
-         'ess': ('essmodule.ESSReadingProfile', 'essmodule.ESSControlProfile')}
-MRID = {('SunSpec', 'client'): '7d1a2b3c-0000-4000-8000-000000000001', ('SunSpec', 'served'): '7d1a2b3c-0000-4000-8000-000000000011',
-        ('DNP3', 'client'): '9c2e4f10-0000-4000-8000-000000000002', ('DNP3', 'served'): '9c2e4f10-0000-4000-8000-000000000012',
-        ('2030.5', 'client'): '5e6f7a80-0000-4000-8000-000000000003', ('2030.5', 'served'): '5e6f7a80-0000-4000-8000-000000000013'}
 DNP3_TELEMETRY_POINTS = ['AI_536', 'AI_537', 'AI_3', 'AI_2']
 SUNSPEC_METER_POINTS = ['701_W', '701_W_SF', '701_Hz', '701_Hz_SF']           # the OpenFMB party feeds var and voltage
 # Telemetry bridges carry a device's measurements, nameplate and status, never its control settings: on the hub a
@@ -46,48 +36,10 @@ CONTROL_POINTS = {'SunSpec': ['704_WMaxLimPct', '704_WMaxLimPctEna', '704_WMaxLi
                   '2030.5': ['DERControl_opModMaxLimW']}
 SEP2_TELEMETRY_GROUPS = ('DeviceInformation_', 'DERCapability_', 'DERSettings_', 'DERStatus_', 'MirrorMeterReading_')
 RESOURCE_BRIDGE, BUS_ADAPTER, SERVICE, DRIVER = 'platform.resource_bridge', 'platform.bus_adapter', 'platform.presentation', 'platform.driver'
-# The real-time control agent (``--rtc``): a bus-only resource in the `rtc_controller` format (plain copies of the 61850
+# The real-time control agent (the rtc mode): a bus-only resource in the `rtc_controller` format (plain copies of the 61850
 # hub's logical nodes). Controls reach it on RTC_CONTROL_TOPIC through a Resource Bridge bus end; it publishes its status
 # on RTC_STATUS_TOPIC every tick. Its fake 10 kW storage follows a 4.321 kW setpoint at 50 % state of charge.
-RTC_IDENTITY = 'der.rtc'
-RTC_UAI = ['matrix', 'RTC']
-RTC_FORMAT = 'rtc_controller'
-RTC_CONTROL_TOPIC, RTC_STATUS_TOPIC, RTC_MODES_TOPIC = 'rtc/matrix/control', 'rtc/matrix/status', 'rtc/matrix/modes'
-RTC_CAPACITY_KW, RTC_W, RTC_SOC = 10.0, 4321, 50.0
-for _role in ('rtc', 'client', 'served'):
-    MRID[('RTC', _role)] = 'a1b2c3d4-0000-4000-8000-000000000021'
-OPENFMB_FAMILY['RTC'] = 'ess'
-CEE_APP_PATH = os.environ.get('CEE_APP_PATH', str(TESTS.parents[1] / 'ctrl-eval-engine' / 'app'))
-JULIA_PATH = os.environ.get('JULIA', str(Path.home() / '.juliaup' / 'bin' / 'julia'))
-
-
-def uai(protocol, role):
-    return ['matrix', protocol, role]
-
-
-def device_topic(protocol, role):
-    return f'devices/matrix/{protocol}/{role}'
-
-
-def roles(kind, src, dst):
-    """Which role of each party a path uses: our side's device at the source and at the target."""
-    if kind == 'telemetry':
-        return ('served' if src == '2030.5' else 'client'), ('client' if dst == '2030.5' else 'served')
-    return ('client' if src == '2030.5' else 'served'), ('served' if dst == '2030.5' else 'client')
-
-
-def bridge_name(kind, src, dst):
-    return f'{kind}_{src}_{dst}'.replace('.', '_')
-
-
-def openfmb_alias(protocol, role, kind):
-    family = OPENFMB_FAMILY[protocol]
-    return ['openfmb', f'{family}module', f'{PROFILE[family]}{"Reading" if kind == "reading" else "Control"}Profile', MRID[(protocol, role)]]
-
-
-def rows_of(path):
-    with Path(path).open(newline='') as f:
-        return list(csv.DictReader(f))
+# (RTC_IDENTITY and its topics, capacity, power and state of charge: presentation_service.testing.naming and .stimulus.)
 
 
 def write_csv(path: Path, rows: list[dict]):
@@ -241,7 +193,7 @@ def build(work: Path, ep: Endpoints, openfmb_mode: str, rtc: bool = False, persi
     dnp3_case = json.loads((DNP3_CASE / 'presentation_config.json').read_text())
     formats = {**sunspec_case['formats'], **dnp3_case['formats'], SERVED_FORMAT['DNP3']: dnp3_case['formats'][CLIENT_FORMAT['DNP3']]}
     transforms = sunspec_case['transforms'] + dnp3_case['transforms'] + \
-        dnp3_device_transforms(SERVED_FORMAT['DNP3'], [r['volttron_point_name'] for r in dnp3_rows], served=True).definitions
+        dnp3_device_transforms(SERVED_FORMAT['DNP3'], [r['volttron_point_name'] for r in dnp3_rows], scaling='service', served=True).definitions
     for fmt, served in ((CLIENT_FORMAT['2030.5'], False), (SERVED_FORMAT['2030.5'], True)):
         fragment = mirror_gen.presentation_fragment(fmt, mirror, 'unused', ['unused'], served=served)
         formats.update(fragment['formats'])
@@ -271,6 +223,10 @@ def build(work: Path, ep: Endpoints, openfmb_mode: str, rtc: bool = False, persi
                 if src != dst:
                     src_role, dst_role = roles(kind, src, dst)
                     bridge = {'name': bridge_name(kind, src, dst), 'source': uai(src, src_role), 'target': uai(dst, dst_role)}
+                    if kind == 'telemetry':
+                        # A device's points arrive one poll batch at a time (nameplate and scale-factor points once); the
+                        # chain needs them together, so arrivals merge over the last known values.
+                        bridge['delivery'] = {'kind': 'merge'}
                     if kind == 'control' and src in CONTROL_POINTS:
                         bridge['points'] = CONTROL_POINTS[src]
                     if kind == 'telemetry' and src == 'DNP3':
@@ -297,7 +253,7 @@ def build(work: Path, ep: Endpoints, openfmb_mode: str, rtc: bool = False, persi
         if openfmb_mode == 'bus':
             bridges += [
                 {'name': bridge_name('telemetry', protocol, 'OpenFMB'), 'source': uai(protocol, tel_src),
-                 'target': {'uai': openfmb_alias(protocol, tel_src, 'reading'), 'bus': True}},
+                 'target': {'uai': openfmb_alias(protocol, tel_src, 'reading'), 'bus': True}, 'delivery': {'kind': 'merge'}},
                 {'name': bridge_name('telemetry', 'OpenFMB', protocol), 'source': {'uai': openfmb_alias(protocol, tel_dst, 'reading'), 'bus': True},
                  'target': uai(protocol, tel_dst)},
                 {'name': bridge_name('control', protocol, 'OpenFMB'), 'source': uai(protocol, ctl_src),
@@ -330,13 +286,12 @@ def build(work: Path, ep: Endpoints, openfmb_mode: str, rtc: bool = False, persi
                 {'name': bridge_name('telemetry', 'RTC', 'OpenFMB'), 'source': status_end,
                  'target': {'uai': openfmb_alias('RTC', 'rtc', 'reading'), 'bus': True}}]
         store(RTC_IDENTITY, 'config', {
-            'ctrl_eval_engine_app_path': CEE_APP_PATH, 'julia_path': JULIA_PATH, 'mode_package': 'engine', 'resolution': ep.poll_interval,
+            'ctrl_eval_engine_app_path': cee_app_path(), 'julia_path': julia_path(), 'mode_package': 'engine', 'resolution': ep.poll_interval,
             'ess': {'class_name': 'FakeESS', 'power_capacity_kw': RTC_CAPACITY_KW, 'energy_capacity_kwh': 2 * RTC_CAPACITY_KW,
                     'initial_soc': RTC_SOC},
             'controller': {}, 'hub_topic': RTC_CONTROL_TOPIC, 'status_topic': RTC_STATUS_TOPIC, 'modes_topic': RTC_MODES_TOPIC,
-            'modes': [{'name': 'schedule', 'class_name': 'ChargeDischargeStorage', 'priority': 2, 'WSpt': RTC_W / 1000},
-                      {'name': 'limit', 'class_name': 'ActivePowerLimit', 'priority': 1, 'enabled': False, 'LimWMax': 100.0}]})
-    # The matrix bridges (device to device) are activated by run.py a round at a time (see rounds there); the stored
+            'modes': rtc_modes(RTC_W / 1000)})
+    # The matrix bridges (device to device) are activated a round at a time (see rounds.py); the stored
     # configuration starts with the others (the RTC's) only, so no target has two sources at once.
     store(RESOURCE_BRIDGE, 'config', adapter_config([b for b in bridges if not is_matrix_bridge(b)]))
 

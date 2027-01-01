@@ -18,13 +18,13 @@ from pathlib import Path
 
 import pytest
 
-from interoperability.agent import PresentationService
+from presentation_service.agent import PresentationService
 from icm.transforms.parser import TransformParser
-from interoperability.transform_registry import MAX_HOPS, TransformRegistry
+from presentation_service.transform_registry import MAX_HOPS, TransformRegistry
 
 from graph_samples import MODEL_TYPED, Sampler, leaves, merge
 
-PACKAGE = Path(__file__).resolve().parents[1] / 'src' / 'interoperability'
+PACKAGE = Path(__file__).resolve().parents[1] / 'src' / 'presentation_service'
 
 # Direct edges whose values disagree with their best alternative chain today (2026-10-24). Keys are the edge,
 # values name the hub convention at issue. Each is a strict xfail: fixing the conflict makes the test pass and
@@ -67,7 +67,9 @@ def test_hub_edges_are_classified_and_subset_edges_are_known(registry):
     # The 1547 cross-reference drafts reach 1815.2 through SunSpec with more fields than they carry directly. Since the
     # Edition 2 rename (2026-11-11) the direct 1815.2 -> 1547 edge adds coverage: it reads profile points (the 1547
     # category and switch-position style points) that the hub route carries under other objects.
-    assert subset == [('1547', '1815.2.inputs'), ('1547', '1815.2.outputs')]
+    # Since 2026-12-03 the direct 1547 -> 1815.2.inputs edge adds coverage too: it carries the operation state, which
+    # the SunSpec route maps through 701.InvSt (the DERStateKind table) while 1547 fills only 701.St.
+    assert subset == [('1547', '1815.2.outputs')]
     assert all(not reports[k]['needed_for_reachability'] for k in subset)
     assert [(r['input_format'], r['output_format']) for r in registry.prune_candidates()] == subset
     # The OpenFMB hubs are pure spokes of 61850.
@@ -143,7 +145,7 @@ def test_direct_and_alternative_routes_agree(registry, samples, edge, request):
 
 
 def test_model_formats_can_be_registered():
-    from interoperability import field_universe
+    from presentation_service import field_universe
     name = 'test-format@9'
     try:
         field_universe.register_model_format(name, lambda: {('a', 'b'), ('c',)})

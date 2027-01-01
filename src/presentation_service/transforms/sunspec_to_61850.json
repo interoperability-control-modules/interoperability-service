@@ -1,0 +1,204 @@
+[
+  {
+    "input_format": "sunspec",
+    "output_format": "61850",
+    "pattern": {
+      "DGEN": {
+        "WMaxRtg": "transform[702, WMaxRtg]()",
+        "WOvPFRtg": "transform[702, WOvrExtRtg]()",
+        "OvPFRtg": "transform[702, WOvrExtRtgPF]()",
+        "WUnPFRtg": "transform[702, WUndExtRtg]()",
+        "UnPFRtg": "transform[702, WUndExtRtgPF]()",
+        "VAMaxRtg": "transform[702, VAMaxRtg]()",
+        "x-Ieee1547CatNorm": "transform[702, NorOpCatRtg]()",
+        "x-Ieee1547CatAbn": "transform[702, AbnOpCatRtg]()",
+        "AvarMaxRtg": "transform[702, VarMaxInjRtg]()",
+        "IvarMaxRtg": "transform[702, VarMaxIAbsRtg]()",
+        "VMaxRtg": "transform[702, VMaxRtg]()",
+        "VMinRtg": "transform[702, VMinRtg]()",
+        "SuscRtg": "transform[702, ReactSusceptRtg]()",
+        "WMax": "transform[702, Wmax]()",
+        "VAMax": "transform[702, VAMax]()",
+        "x-RegCap": "transform[702, IntIslandCat]()",
+        "VMax": null,
+        "VMin": null,
+        "DEROpSt": "transform[701, InvSt](map(1, 3, 2, 2, 3, 6, 4, 6, 5, 8, 6, 11, 7, 3))"
+      },
+      "DSTO": {
+        "ChaWMaxRtg": "transform[702, WChaRteMaxRtg]()",
+        "ChaVAMaxRtg": "transform[702, VAChaRteMaxRtg]()",
+        "ChaWMax": "transform[702, WChaRteMax]()",
+        "ChaVAMax": "transform[702, VAChaRteMax]()",
+        "WhRtg": null,
+        "UseSocPct": "transform[713, SoC]()"
+      },
+      "DECP": {
+        "VRef": "transform[705, Crv, 0, VRef](from_percent_of(first_nonzero_of('/702.VNom', '/702.VNomRtg')))",
+        "VRtg": "transform[702, VNomRtg]()"
+      },
+      "MMXU": {
+        "TotW": "transform[701, W]()",
+        "TotVAr": "transform[701, Var]()",
+        "PhV": {
+          "phsA": {
+            "mag": "transform[701, VL1]()"
+          },
+          "phsB": {
+            "mag": "transform[701, VL2]()"
+          },
+          "phsC": {
+            "mag": "transform[701, VL3]()"
+          }
+        },
+        "Hz": "transform[701, Hz]()"
+      },
+      "LPHD": {
+        "PhyNam": {
+          "vendor": "transform[1, Mn]()",
+          "model": "transform[1, Md]()",
+          "serNum": "transform[1, SN]()",
+          "swRev": "transform[1, Vr]()"
+        }
+      },
+      "CALH": {
+        "GrAlm": "transform[701, Alrm]()"
+      },
+      "DFPF": {
+        "Mod": "transform[704, PFWInjEna](cast_value(bool))",
+        "PFGnTgtSpt": "transform[704, PFWInj, PF]()",
+        "PFLodTgtSpt": "transform[704, PFWAbs, PF]()",
+        "PFGnExtQud": "transform[704, PFWInj, Ext](equals(0))",
+        "PFLodExtQud": "transform[704, PFWAbs, Ext](equals(0))"
+      },
+      "DVVR": {
+        "Mod": "transform[705, Ena](cast_value(bool))",
+        "VRefAdjEna": "transform[705, Crv, 0, VRefAutoEna]()",
+        "VRefTmms": "transform[705, Crv, 0, VRefAutoTms]()",
+        "VRefSpt": "transform[705, Crv, 0, VRef](from_percent_of(first_nonzero_of('/702.VNom', '/702.VNomRtg')))",
+        "VVArCrv": {
+          "numPts": "transform[705, Crv, 0, ActPt]()",
+          "crvPts[#]": {
+            "#": "transform(take('705.Crv.0.ActPt'))",
+            "xVal": "transform[705, Crv, 0, Pt[#], V]()",
+            "yVal": "transform[705, Crv, 0, Pt[#], Var]()"
+          }
+        },
+        "OplTmsMax": "transform[705, Crv, 0, RspTms]()"
+      },
+      "DWVR": {
+        "Mod": "transform[712, Ena](cast_value(bool))",
+        "WVArCrv": {
+          "numPts": "transform[712, Crv, 0, ActPt]()",
+          "crvPts[#]": {
+            "#": "transform(take('712.Crv.0.ActPt'))",
+            "xVal": "transform[712, Crv, 0, Pt[#], W]()",
+            "yVal": "transform[712, Crv, 0, Pt[#], Var]()"
+          }
+        }
+      },
+      "DVAR": {
+        "Mod": "transform[704, VarSetEna](cast_value(bool))",
+        "VArTgtSpt": "transform[704, VarSetPct]()"
+      },
+      "DVWC": {
+        "Mod": "transform[706, Ena](cast_value(bool))",
+        "VWCrv": {
+          "numPts": "transform[706, Crv, 0, ActPt]()",
+          "crvPts[#]": {
+            "#": "transform(take('706.Crv.0.ActPt'))",
+            "xVal": "transform[706, Crv, 0, Pt[#], V]()",
+            "yVal": "transform[706, Crv, 0, Pt[#], W]()"
+          }
+        },
+        "OplTmsMax": "transform[706, Crv, 0, RspTms]()"
+      },
+      "PTOV1": {
+        "TmVChr": {
+          "numPts": "transform[708, Crv, 0, MustTrip, ActPt]()",
+          "crvPts[#]": {
+            "#": "transform(take('708.Crv.0.MustTrip.ActPt'))",
+            "xVal": "transform[708, Crv, 0, MustTrip, Pt[#], Tms]()",
+            "yVal": "transform[708, Crv, 0, MustTrip, Pt[#], V]()"
+          }
+        }
+      },
+      "PTOV2": {
+        "TmVChr": {
+          "numPts": "transform[708, Crv, 0, MomCess, ActPt]()",
+          "crvPts[#]": {
+            "#": "transform(take('708.Crv.0.MomCess.ActPt'))",
+            "xVal": "transform[708, Crv, 0, MomCess, Pt[#], Tms]()",
+            "yVal": "transform[708, Crv, 0, MomCess, Pt[#], V]()"
+          }
+        }
+      },
+      "PTUV1": {
+        "TmVChr": {
+          "numPts": "transform[707, Crv, 0, MustTrip, ActPt]()",
+          "crvPts[#]": {
+            "#": "transform(take('707.Crv.0.MustTrip.ActPt'))",
+            "xVal": "transform[707, Crv, 0, MustTrip, Pt[#], Tms]()",
+            "yVal": "transform[707, Crv, 0, MustTrip, Pt[#], V]()"
+          }
+        }
+      },
+      "PTUV2": {
+        "TmVChr": {
+          "numPts": "transform[707, Crv, 0, MomCess, ActPt]()",
+          "crvPts[#]": {
+            "#": "transform(take('707.Crv.0.MomCess.ActPt'))",
+            "xVal": "transform[707, Crv, 0, MomCess, Pt[#], Tms]()",
+            "yVal": "transform[707, Crv, 0, MomCess, Pt[#], V]()"
+          }
+        }
+      },
+      "PTOF1": {
+        "x-TmHzChr": {
+          "numPts": "transform[710, Crv, 0, MustTrip, ActPt]()",
+          "crvPts[#]": {
+            "#": "transform(take('710.Crv.0.MustTrip.ActPt'))",
+            "xVal": "transform[710, Crv, 0, MustTrip, Pt[#], Hz]()",
+            "yVal": "transform[710, Crv, 0, MustTrip, Pt[#], Tms]()"
+          }
+        }
+      },
+      "PTUF1": {
+        "x-TmHzChr": {
+          "numPts": "transform[709, Crv, 0, MustTrip, ActPt]()",
+          "crvPts[#]": {
+            "#": "transform(take('709.Crv.0.MustTrip.ActPt'))",
+            "xVal": "transform[709, Crv, 0, MustTrip, Pt[#], Hz]()",
+            "yVal": "transform[709, Crv, 0, MustTrip, Pt[#], Tms]()"
+          }
+        }
+      },
+      "DHFW": {
+        "HzStr": "transform[711, Ctl, 0, DbOf](plus(param('nominal_frequency')))",
+        "WGra": "transform[711, Ctl, 0, KOf](absolute(), reciprocal(), percent_of(param('nominal_frequency')))",
+        "OplTmsMax": "transform[711, Ctl, 0, RspTms]()"
+      },
+      "DLFW": {
+        "HzStr": "transform[711, Ctl, 0, DbUf](negate(), plus(param('nominal_frequency')))",
+        "WGra": "transform[711, Ctl, 0, KUf](absolute(), reciprocal(), percent_of(param('nominal_frequency')))",
+        "OplTmsMax": "transform[711, Ctl, 0, RspTms]()"
+      },
+      "DCTE": {
+        "RtnSvcAuth": "transform[703, ES](cast_value(bool))",
+        "VHiLim": "transform[703, ESVHi]()",
+        "VLoLim": "transform[703, ESVLo]()",
+        "HzHiLim": "transform[703, ESHzHi]()",
+        "HzLoLim": "transform[703, ESHzLo]()",
+        "RtnDlTmms": "transform[703, ESDlyTms]()",
+        "x-RtnRndTmms": "transform[703, ESRndTms]()",
+        "RtnRmpTmms": "transform[703, ESRmpTms]()"
+      },
+      "DWMX": {
+        "Mod": "transform[704, WMaxLimPctEna](cast_value(bool))",
+        "WMaxSpt": "transform[704, WMaxLimPct]()"
+      },
+      "CSWI": {
+        "Pos": "transform[701, ConnSt](equals(1), select(2, 1))"
+      }
+    }
+  }
+]
